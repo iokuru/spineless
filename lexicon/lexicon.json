@@ -159,7 +159,7 @@
     "status_drop_mid": {
       "normal": "Budget exceeded. Your cactus looks concerned.",
       "cooked": "You slipped to mid. Close the feed before it gets worse.",
-      "fully_brainrot": "Mid alert. Your aura bar just lost health."
+      "fully_brainrot": "Mid alert. Your aura bar took a hit."
     },
     "status_drop_cooked": {
       "normal": "Two hours on doom apps reached today.",
@@ -178,7 +178,7 @@
     },
     "emote_poke": {
       "normal": "A friend sent an emote to your cactus.",
-      "cooked": "A friend just ratioed your cactus.",
+      "cooked": "A friend ratioed your cactus.",
       "fully_brainrot": "Oomf dropped an emote on your pot. Aura check."
     }
   },

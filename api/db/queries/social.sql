@@ -21,14 +21,14 @@ WHERE id = $1 AND addressee_id = $2
 RETURNING *;
 
 -- name: ListLeaderboardUsers :many
-SELECT * FROM users
-WHERE id = $1
-   OR id IN (
-     SELECT CASE WHEN requester_id = $1 THEN addressee_id ELSE requester_id END
-     FROM friendships
-     WHERE status = 'accepted' AND (requester_id = $1 OR addressee_id = $1)
+SELECT u.* FROM users u
+WHERE u.id = $1
+   OR u.id IN (
+     SELECT CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END
+     FROM friendships f
+     WHERE f.status = 'accepted' AND (f.requester_id = $1 OR f.addressee_id = $1)
    )
-ORDER BY aura_balance DESC, streak_days DESC, handle ASC;
+ORDER BY u.aura_balance DESC, u.streak_days DESC, u.handle ASC;
 
 -- name: InsertEmote :one
 INSERT INTO emotes (from_user_id, to_user_id, kind)
