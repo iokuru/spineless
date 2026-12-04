@@ -13,3 +13,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: validate docker compose
         run: docker compose config -q
+
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: design/package-lock.json
+      - name: build and test design system
+        working-directory: design
+        run: npm ci && npm run build && npm test
