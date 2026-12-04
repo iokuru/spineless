@@ -1,0 +1,22 @@
+build:
+  maxIssues: 0
+  excludeCorrectable: false
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    maxLineLength: 130
+  ReturnCount:
+    active: false
+
+complexity:
+  LongMethod:
+    threshold: 120
+  TooManyFunctions:
+    thresholdInFiles: 25
+    thresholdInClasses: 25
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
