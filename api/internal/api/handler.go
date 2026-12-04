@@ -602,30 +602,24 @@ func (h *Handler) SendChatMessage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	flusher, canFlush := w.(http.Flusher)
+	rc := http.NewResponseController(w)
 
 	msg, err := h.chatSvc.StreamReply(r.Context(), user, snap, req.Content, func(chunk string) error {
 		payload, _ := json.Marshal(map[string]string{"chunk": chunk})
 		_, wErr := fmt.Fprintf(w, "event: delta\ndata: %s\n\n", payload)
-		if canFlush {
-			flusher.Flush()
-		}
+		_ = rc.Flush()
 		return wErr
 	})
 	if err != nil {
 		errPayload, _ := json.Marshal(map[string]string{"error": err.Error()})
 		_, _ = fmt.Fprintf(w, "event: error\ndata: %s\n\n", errPayload)
-		if canFlush {
-			flusher.Flush()
-		}
+		_ = rc.Flush()
 		return
 	}
 
 	donePayload, _ := json.Marshal(msg)
 	_, _ = fmt.Fprintf(w, "event: done\ndata: %s\n\n", donePayload)
-	if canFlush {
-		flusher.Flush()
-	}
+	_ = rc.Flush()
 }
 
 func (h *Handler) ExplainChatMessage(w http.ResponseWriter, r *http.Request) {
