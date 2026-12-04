@@ -1,0 +1,59 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { App } from './App';
+import { apiClient } from './api/client';
+
+describe('Spineless web app', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    apiClient.logout();
+  });
+
+  it('logs into demo mode and updates cactus mood when logging doom minutes', async () => {
+    render(<App />);
+
+    const demoBtn = await screen.findByTestId('demo-login-btn');
+    fireEvent.click(demoBtn);
+
+    const badge = await screen.findByTestId('mood-badge');
+    expect(badge).toHaveTextContent(/Locked In/i);
+
+    const minutesInput = screen.getByLabelText('Session minutes');
+    fireEvent.change(minutesInput, { target: { value: '95' } });
+    fireEvent.click(screen.getByTestId('log-session-btn'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mood-badge')).toHaveTextContent(/Cooked|Terminally Online/i);
+    });
+  });
+
+  it('renders receipts, streams chat, and displays leaderboard', async () => {
+    await apiClient.loginDemo();
+    render(<App />);
+
+    await screen.findByTestId('mood-badge');
+
+    fireEvent.click(screen.getByTestId('nav-receipts'));
+    await screen.findByTestId('print-receipt-btn');
+    fireEvent.click(screen.getByTestId('print-receipt-btn'));
+    const receipts = await screen.findAllByTestId('thermal-receipt');
+    expect(receipts.length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByTestId('nav-chat'));
+    const input = await screen.findByTestId('chat-input');
+    fireEvent.change(input, { target: { value: 'status check' } });
+    fireEvent.click(screen.getByTestId('chat-send-btn'));
+
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('chat-thread')).toHaveTextContent('status check');
+      },
+      { timeout: 3000 }
+    );
+
+    fireEvent.click(screen.getByTestId('nav-social'));
+    await waitFor(() => {
+      expect(screen.getByTestId('leaderboard-table')).toHaveTextContent('Maya');
+    });
+  });
+});
