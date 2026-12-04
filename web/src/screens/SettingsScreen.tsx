@@ -1,0 +1,169 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../api/client';
+import type { SlangIntensity, UserProfile } from '../api/types';
+import { sfx } from '../lib/sound';
+
+interface SettingsScreenProps {
+  user: UserProfile;
+  onUserUpdated: (u: UserProfile) => void;
+  onLogout: () => void;
+  onReopenOnboarding: () => void;
+}
+
+export function SettingsScreen({
+  user,
+  onUserUpdated,
+  onLogout,
+  onReopenOnboarding
+}: SettingsScreenProps) {
+  const qc = useQueryClient();
+  const [budget, setBudget] = useState(user.dailyBudgetMinutes);
+  const [intensity, setIntensity] = useState<SlangIntensity>(user.slangIntensity);
+  const [domainsText, setDomainsText] = useState(user.doomDomains.join(', '));
+  const [timezone, setTimezone] = useState(user.timezone);
+  const [notify, setNotify] = useState(user.notificationsEnabled);
+  const [muted, setMuted] = useState(sfx.isMuted());
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      apiClient.updateMe({
+        dailyBudgetMinutes: budget,
+        slangIntensity: intensity,
+        doomDomains: domainsText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+        timezone,
+        notificationsEnabled: notify
+      }),
+    onSuccess: (updated) => {
+      sfx.unlock();
+      onUserUpdated(updated);
+      setSavedMsg('Settings saved.');
+      void qc.invalidateQueries({ queryKey: ['status'] });
+      void qc.invalidateQueries({ queryKey: ['museum'] });
+    }
+  });
+
+  function toggleMute() {
+    const next = !muted;
+    sfx.setMuted(next);
+    setMuted(next);
+    if (!next) sfx.click();
+  }
+
+  return (
+    <div className="pixel-panel p-5 max-w-xl mx-auto space-y-4">
+      <h2 className="font-pixel text-base">Settings</h2>
+
+      <div>
+        <label className="font-pixel text-xs block mb-1" htmlFor="set-budget">
+          Daily Doom Budget: {budget} min
+        </label>
+        <input
+          id="set-budget"
+          type="range"
+          min={15}
+          max={240}
+          step={15}
+          value={budget}
+          onChange={(e) => setBudget(Number(e.target.value))}
+          className="w-full accent-[#3E8E41]"
+        />
+      </div>
+
+      <div>
+        <div className="font-pixel text-xs mb-1">Slang Intensity</div>
+        <div className="grid grid-cols-3 gap-2">
+          {(['normal', 'cooked', 'fully_brainrot'] as const).map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => {
+                sfx.click();
+                setIntensity(lvl);
+              }}
+              className={`pixel-btn py-2 px-2 text-xs ${
+                intensity === lvl ? 'bg-[#2B2D5E] text-[#6EE7F9]' : 'bg-[#FAF0D4] text-[#161616]'
+              }`}
+            >
+              {lvl.replace('_', ' ')}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="font-pixel text-xs block mb-1" htmlFor="set-domains">
+          Doom Domains (comma separated)
+        </label>
+        <input
+          id="set-domains"
+          type="text"
+          value={domainsText}
+          onChange={(e) => setDomainsText(e.target.value)}
+          className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+        />
+      </div>
+
+      <div>
+        <label className="font-pixel text-xs block mb-1" htmlFor="set-tz">
+          Timezone
+        </label>
+        <input
+          id="set-tz"
+          type="text"
+          value={timezone}
+          onChange={(e) => setTimezone(e.target.value)}
+          className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => setNotify((v) => !v)}
+          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+        >
+          Notifications: {notify ? 'ON' : 'OFF'}
+        </button>
+        <button
+          type="button"
+          onClick={toggleMute}
+          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+        >
+          8-Bit Sound: {muted ? 'MUTED' : 'ON'}
+        </button>
+        <button
+          type="button"
+          onClick={onReopenOnboarding}
+          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+        >
+          Picker Wizard
+        </button>
+      </div>
+
+      <div className="flex flex-wrap justify-between gap-2 pt-2">
+        <button
+          type="button"
+          onClick={() => saveMutation.mutate()}
+          disabled={saveMutation.isPending}
+          className="pixel-btn px-4 py-2 bg-[#3E8E41] text-[#FFF8E7]"
+        >
+          Save Changes
+        </button>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="pixel-btn px-4 py-2 bg-[#FF4F8B] text-[#FFF8E7]"
+        >
+          Sign Out
+        </button>
+      </div>
+
+      {savedMsg && <p className="text-[#3E8E41] text-base">{savedMsg}</p>}
+    </div>
+  );
+}
