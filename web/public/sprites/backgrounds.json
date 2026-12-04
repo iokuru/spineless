@@ -1,0 +1,10 @@
+{
+  "frameWidth": 160,
+  "frameHeight": 96,
+  "scenes": [
+    "morning",
+    "day",
+    "dusk",
+    "night"
+  ]
+}
