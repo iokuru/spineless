@@ -1,0 +1,1054 @@
+openapi: 3.0.3
+info:
+  title: Spineless API
+  version: 1.0.0
+  description: Doomscroll telemetry, cactus status engine, aura ledger, receipts, and social API.
+servers:
+  - url: /
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /v1/lexicon:
+    get:
+      operationId: getLexicon
+      responses:
+        "200":
+          description: Versioned slang lexicon
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /v1/auth/google:
+    post:
+      operationId: authGoogle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleAuthRequest"
+      responses:
+        "200":
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid Google token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/auth/demo:
+    post:
+      operationId: authDemo
+      responses:
+        "200":
+          description: Demo session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "403":
+          description: Demo mode disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/auth/refresh:
+    post:
+      operationId: authRefresh
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Refreshed tokens
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid refresh token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/auth/logout:
+    post:
+      operationId: authLogout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "204":
+          description: Logged out
+  /v1/me:
+    get:
+      operationId: getMe
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateMe
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeRequest"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+  /v1/me/devices:
+    post:
+      operationId: registerDevice
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDeviceRequest"
+      responses:
+        "200":
+          description: Registered device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+  /v1/usage/events:
+    post:
+      operationId: ingestUsageEvents
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngestUsageRequest"
+      responses:
+        "200":
+          description: Usage events ingested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestUsageResponse"
+        "400":
+          description: Invalid event payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/usage/screenshot:
+    post:
+      operationId: parseUsageScreenshot
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScreenshotUploadRequest"
+      responses:
+        "200":
+          description: Parsed screenshot usage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreenshotParseResponse"
+  /v1/status:
+    get:
+      operationId: getStatus
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current cactus mood and status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusSnapshot"
+  /v1/stats:
+    get:
+      operationId: getStats
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 7
+            minimum: 1
+            maximum: 90
+      responses:
+        "200":
+          description: Daily usage stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResponse"
+  /v1/aura/ledger:
+    get:
+      operationId: getAuraLedger
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: Aura ledger entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuraLedgerResponse"
+  /v1/chat/messages:
+    get:
+      operationId: listChatMessages
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatHistoryResponse"
+    post:
+      operationId: sendChatMessage
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatRequest"
+      responses:
+        "200":
+          description: Streamed cactus reply
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /v1/chat/explain:
+    post:
+      operationId: explainChatMessage
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplainChatRequest"
+      responses:
+        "200":
+          description: Plain English translation of message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+  /v1/receipts:
+    get:
+      operationId: listReceipts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Weekly receipts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptsListResponse"
+  /v1/receipts/generate:
+    post:
+      operationId: generateReceipt
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Generated weekly receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Receipt"
+  /v1/museum:
+    get:
+      operationId: getMuseum
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Achievements and cosmetics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MuseumResponse"
+  /v1/cosmetics/{cosmeticId}/equip:
+    post:
+      operationId: equipCosmetic
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: cosmeticId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+  /v1/friends:
+    get:
+      operationId: listFriends
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Friends and requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendsResponse"
+    post:
+      operationId: addFriend
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddFriendRequest"
+      responses:
+        "200":
+          description: Friend request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendProfile"
+  /v1/friends/{friendId}/accept:
+    post:
+      operationId: acceptFriend
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: friendId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Friend request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FriendProfile"
+  /v1/leaderboard:
+    get:
+      operationId: getLeaderboard
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Aura rankings among friends
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardResponse"
+  /v1/emotes:
+    get:
+      operationId: listEmotes
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recent emotes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmotesResponse"
+    post:
+      operationId: sendEmote
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendEmoteRequest"
+      responses:
+        "200":
+          description: Sent emote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmoteEvent"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+    HealthResponse:
+      type: object
+      required: [status, demoMode]
+      properties:
+        status:
+          type: string
+        demoMode:
+          type: boolean
+    Mood:
+      type: string
+      enum: [locked_in, mid, cooked, terminally_online]
+    SlangIntensity:
+      type: string
+      enum: [normal, cooked, fully_brainrot]
+    TimeOfDay:
+      type: string
+      enum: [morning, day, dusk, night]
+    UsageSource:
+      type: string
+      enum: [android, extension, screenshot, manual]
+    GoogleAuthRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+        deviceName:
+          type: string
+        platform:
+          type: string
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+    UserProfile:
+      type: object
+      required:
+        - id
+        - handle
+        - displayName
+        - dailyBudgetMinutes
+        - doomApps
+        - doomDomains
+        - slangIntensity
+        - timezone
+        - onboardingComplete
+        - notificationsEnabled
+        - streakDays
+        - auraBalance
+        - mood
+      properties:
+        id:
+          type: string
+        handle:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        dailyBudgetMinutes:
+          type: integer
+        doomApps:
+          type: array
+          items:
+            type: string
+        doomDomains:
+          type: array
+          items:
+            type: string
+        slangIntensity:
+          $ref: "#/components/schemas/SlangIntensity"
+        timezone:
+          type: string
+        equippedCosmetic:
+          type: string
+          nullable: true
+        onboardingComplete:
+          type: boolean
+        notificationsEnabled:
+          type: boolean
+        streakDays:
+          type: integer
+        auraBalance:
+          type: integer
+        mood:
+          $ref: "#/components/schemas/Mood"
+    UpdateMeRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+        dailyBudgetMinutes:
+          type: integer
+          minimum: 5
+          maximum: 720
+        doomApps:
+          type: array
+          items:
+            type: string
+        doomDomains:
+          type: array
+          items:
+            type: string
+        slangIntensity:
+          $ref: "#/components/schemas/SlangIntensity"
+        timezone:
+          type: string
+        equippedCosmetic:
+          type: string
+          nullable: true
+        onboardingComplete:
+          type: boolean
+        notificationsEnabled:
+          type: boolean
+    RegisterDeviceRequest:
+      type: object
+      required: [deviceName, platform]
+      properties:
+        deviceName:
+          type: string
+        platform:
+          type: string
+        pushToken:
+          type: string
+    Device:
+      type: object
+      required: [id, deviceName, platform, lastSeenAt]
+      properties:
+        id:
+          type: string
+        deviceName:
+          type: string
+        platform:
+          type: string
+        lastSeenAt:
+          type: string
+          format: date-time
+    UsageEventInput:
+      type: object
+      required: [clientEventId, source, appOrDomain, startedAt, endedAt, durationSeconds, scrollMeters]
+      properties:
+        clientEventId:
+          type: string
+        deviceId:
+          type: string
+          nullable: true
+        source:
+          $ref: "#/components/schemas/UsageSource"
+        appOrDomain:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+          minimum: 1
+          maximum: 86400
+        scrollMeters:
+          type: number
+          format: double
+          minimum: 0
+    IngestUsageRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/UsageEventInput"
+    IngestUsageResponse:
+      type: object
+      required: [accepted, duplicates, auraDelta, status, newAchievements]
+      properties:
+        accepted:
+          type: integer
+        duplicates:
+          type: integer
+        auraDelta:
+          type: integer
+        status:
+          $ref: "#/components/schemas/StatusSnapshot"
+        newAchievements:
+          type: array
+          items:
+            type: string
+    ScreenshotUploadRequest:
+      type: object
+      required: [imageBase64, mimeType]
+      properties:
+        imageBase64:
+          type: string
+        mimeType:
+          type: string
+        timezone:
+          type: string
+    ParsedAppDuration:
+      type: object
+      required: [appOrDomain, minutes]
+      properties:
+        appOrDomain:
+          type: string
+        minutes:
+          type: integer
+    ScreenshotParseResponse:
+      type: object
+      required: [parsedApps, accepted, usedFallback, status]
+      properties:
+        parsedApps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParsedAppDuration"
+        accepted:
+          type: integer
+        usedFallback:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/StatusSnapshot"
+    StatusSnapshot:
+      type: object
+      required:
+        - mood
+        - label
+        - tagline
+        - plainEnglish
+        - doomMinutesToday
+        - scrollMetersToday
+        - dailyBudgetMinutes
+        - longestSessionMinutes
+        - lateNightActive
+        - auraBalance
+        - auraMax
+        - streakDays
+        - timeOfDay
+        - owlVisible
+        - updatedAt
+      properties:
+        mood:
+          $ref: "#/components/schemas/Mood"
+        label:
+          type: string
+        tagline:
+          type: string
+        plainEnglish:
+          type: string
+        doomMinutesToday:
+          type: integer
+        scrollMetersToday:
+          type: number
+          format: double
+        dailyBudgetMinutes:
+          type: integer
+        longestSessionMinutes:
+          type: integer
+        lateNightActive:
+          type: boolean
+        auraBalance:
+          type: integer
+        auraMax:
+          type: integer
+        streakDays:
+          type: integer
+        timeOfDay:
+          $ref: "#/components/schemas/TimeOfDay"
+        owlVisible:
+          type: boolean
+        equippedCosmetic:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    DailyStat:
+      type: object
+      required: [date, doomMinutes, scrollMeters, mood, auraDelta, lateNightMinutes]
+      properties:
+        date:
+          type: string
+        doomMinutes:
+          type: integer
+        scrollMeters:
+          type: number
+          format: double
+        mood:
+          $ref: "#/components/schemas/Mood"
+        auraDelta:
+          type: integer
+        lateNightMinutes:
+          type: integer
+    AppBreakdown:
+      type: object
+      required: [appOrDomain, minutes, scrollMeters]
+      properties:
+        appOrDomain:
+          type: string
+        minutes:
+          type: integer
+        scrollMeters:
+          type: number
+          format: double
+    StatsResponse:
+      type: object
+      required: [days, topApps, totalDoomMinutes, totalScrollMeters, averageDoomMinutes]
+      properties:
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStat"
+        topApps:
+          type: array
+          items:
+            $ref: "#/components/schemas/AppBreakdown"
+        totalDoomMinutes:
+          type: integer
+        totalScrollMeters:
+          type: number
+          format: double
+        averageDoomMinutes:
+          type: integer
+    AuraEntry:
+      type: object
+      required: [id, delta, reason, balanceAfter, createdAt]
+      properties:
+        id:
+          type: string
+        delta:
+          type: integer
+        reason:
+          type: string
+        balanceAfter:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    AuraLedgerResponse:
+      type: object
+      required: [balance, entries]
+      properties:
+        balance:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuraEntry"
+    ChatMessage:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+          enum: [user, cactus]
+        content:
+          type: string
+        plainEnglish:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    ChatHistoryResponse:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    SendChatRequest:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    ExplainChatRequest:
+      type: object
+      required: [messageId]
+      properties:
+        messageId:
+          type: string
+    Receipt:
+      type: object
+      required:
+        - id
+        - weekStart
+        - weekEnd
+        - totalDoomMinutes
+        - totalScrollMeters
+        - topOffender
+        - peakHour
+        - auraNet
+        - verdict
+        - roastLines
+        - createdAt
+      properties:
+        id:
+          type: string
+        weekStart:
+          type: string
+        weekEnd:
+          type: string
+        totalDoomMinutes:
+          type: integer
+        totalScrollMeters:
+          type: number
+          format: double
+        topOffender:
+          type: string
+        peakHour:
+          type: integer
+        auraNet:
+          type: integer
+        verdict:
+          type: string
+        roastLines:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    ReceiptsListResponse:
+      type: object
+      required: [receipts]
+      properties:
+        receipts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Receipt"
+    AchievementItem:
+      type: object
+      required: [id, name, description, unlocked, rewardCosmetic]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        unlocked:
+          type: boolean
+        unlockedAt:
+          type: string
+          format: date-time
+          nullable: true
+        unlockLine:
+          type: string
+          nullable: true
+        rewardCosmetic:
+          type: string
+          nullable: true
+    CosmeticItem:
+      type: object
+      required: [id, name, slot, unlocked, equipped]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slot:
+          type: string
+        unlocked:
+          type: boolean
+        equipped:
+          type: boolean
+    MuseumResponse:
+      type: object
+      required: [achievements, cosmetics]
+      properties:
+        achievements:
+          type: array
+          items:
+            $ref: "#/components/schemas/AchievementItem"
+        cosmetics:
+          type: array
+          items:
+            $ref: "#/components/schemas/CosmeticItem"
+    FriendProfile:
+      type: object
+      required: [id, handle, displayName, mood, auraBalance, streakDays, equippedCosmetic, status]
+      properties:
+        id:
+          type: string
+        handle:
+          type: string
+        displayName:
+          type: string
+        mood:
+          $ref: "#/components/schemas/Mood"
+        auraBalance:
+          type: integer
+        streakDays:
+          type: integer
+        equippedCosmetic:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [accepted, pending_incoming, pending_outgoing]
+    FriendsResponse:
+      type: object
+      required: [friends, pendingIncoming, pendingOutgoing]
+      properties:
+        friends:
+          type: array
+          items:
+            $ref: "#/components/schemas/FriendProfile"
+        pendingIncoming:
+          type: array
+          items:
+            $ref: "#/components/schemas/FriendProfile"
+        pendingOutgoing:
+          type: array
+          items:
+            $ref: "#/components/schemas/FriendProfile"
+    AddFriendRequest:
+      type: object
+      required: [handle]
+      properties:
+        handle:
+          type: string
+    LeaderboardEntry:
+      type: object
+      required: [rank, userId, handle, displayName, auraBalance, streakDays, mood, isSelf]
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: string
+        handle:
+          type: string
+        displayName:
+          type: string
+        auraBalance:
+          type: integer
+        streakDays:
+          type: integer
+        mood:
+          $ref: "#/components/schemas/Mood"
+        isSelf:
+          type: boolean
+    LeaderboardResponse:
+      type: object
+      required: [period, entries]
+      properties:
+        period:
+          type: string
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+    EmoteKind:
+      type: string
+      enum: [water, bonk, grass, skull]
+    SendEmoteRequest:
+      type: object
+      required: [toUserId, kind]
+      properties:
+        toUserId:
+          type: string
+        kind:
+          $ref: "#/components/schemas/EmoteKind"
+    EmoteEvent:
+      type: object
+      required: [id, fromUserId, fromHandle, toUserId, kind, createdAt]
+      properties:
+        id:
+          type: string
+        fromUserId:
+          type: string
+        fromHandle:
+          type: string
+        toUserId:
+          type: string
+        kind:
+          $ref: "#/components/schemas/EmoteKind"
+        createdAt:
+          type: string
+          format: date-time
+    EmotesResponse:
+      type: object
+      required: [emotes]
+      properties:
+        emotes:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmoteEvent"

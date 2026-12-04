@@ -1,0 +1,6 @@
+package: gen
+output: internal/api/gen/openapi.gen.go
+generate:
+  chi-server: true
+  models: true
+  strict-server: false
