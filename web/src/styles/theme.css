@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  body {
+    background-color: var(--color-palette-sand);
+    color: var(--color-palette-ink);
+    font-family: var(--font-body);
+    font-size: 20px;
+    line-height: 1.3;
+    margin: 0;
+    image-rendering: pixelated;
+  }
+
+  h1, h2, h3, h4, .font-pixel {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+}
+
+.pixel-panel {
+  background-color: var(--color-palette-cream);
+  border: 2px solid var(--color-palette-ink);
+  box-shadow: 4px 4px 0 var(--color-palette-ink);
+}
+
+.pixel-btn {
+  font-family: var(--font-display);
+  font-size: 13px;
+  border: 2px solid var(--color-palette-ink);
+  box-shadow: 0 4px 0 var(--color-palette-ink);
+  transition: transform 60ms steps(2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--color-palette-ink);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pixel-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes sprite-row-4 {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 133.3333%;
+  }
+}
+
+.sprite-anim-4 {
+  animation: sprite-row-4 1s steps(4, end) infinite;
+}
+
+.dither-bg {
+  background-image:
+    linear-gradient(45deg, rgba(22, 22, 22, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(22, 22, 22, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(22, 22, 22, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(22, 22, 22, 0.08) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.receipt-paper {
+  background-color: var(--color-palette-cream);
+  border-left: 2px solid var(--color-palette-ink);
+  border-right: 2px solid var(--color-palette-ink);
+  position: relative;
+}
+
+.receipt-edge-top {
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--color-palette-cream) 50%, transparent 50%),
+    linear-gradient(225deg, var(--color-palette-cream) 50%, transparent 50%);
+  background-size: 12px 8px;
+}
+
+.receipt-edge-bottom {
+  height: 8px;
+  background:
+    linear-gradient(315deg, var(--color-palette-cream) 50%, transparent 50%),
+    linear-gradient(45deg, var(--color-palette-cream) 50%, transparent 50%);
+  background-size: 12px 8px;
+}
