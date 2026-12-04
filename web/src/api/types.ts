@@ -1,0 +1,25 @@
+import type { components } from './schema';
+
+export type Mood = components['schemas']['Mood'];
+export type SlangIntensity = components['schemas']['SlangIntensity'];
+export type TimeOfDay = components['schemas']['TimeOfDay'];
+export type EmoteKind = components['schemas']['EmoteKind'];
+export type AuthResponse = components['schemas']['AuthResponse'];
+export type UserProfile = components['schemas']['UserProfile'];
+export type UpdateMeRequest = components['schemas']['UpdateMeRequest'];
+export type StatusSnapshot = components['schemas']['StatusSnapshot'];
+export type StatsResponse = components['schemas']['StatsResponse'];
+export type AuraLedgerResponse = components['schemas']['AuraLedgerResponse'];
+export type ChatMessage = components['schemas']['ChatMessage'];
+export type ChatHistoryResponse = components['schemas']['ChatHistoryResponse'];
+export type Receipt = components['schemas']['Receipt'];
+export type ReceiptsListResponse = components['schemas']['ReceiptsListResponse'];
+export type MuseumResponse = components['schemas']['MuseumResponse'];
+export type FriendsResponse = components['schemas']['FriendsResponse'];
+export type FriendProfile = components['schemas']['FriendProfile'];
+export type LeaderboardResponse = components['schemas']['LeaderboardResponse'];
+export type EmotesResponse = components['schemas']['EmotesResponse'];
+export type EmoteEvent = components['schemas']['EmoteEvent'];
+export type UsageEventInput = components['schemas']['UsageEventInput'];
+export type IngestUsageResponse = components['schemas']['IngestUsageResponse'];
+export type ScreenshotParseResponse = components['schemas']['ScreenshotParseResponse'];
