@@ -1,0 +1,25 @@
+:root {
+  --color-palette-sand: #F2D7A0;
+  --color-palette-sand-dark: #D9B675;
+  --color-palette-sand-light: #FAF0D4;
+  --color-palette-terracotta: #C8603A;
+  --color-palette-terracotta-dark: #994224;
+  --color-palette-cactus-green: #3E8E41;
+  --color-palette-cactus-light: #6BC25F;
+  --color-palette-dark-green: #1F4D2B;
+  --color-palette-dusk: #2B2D5E;
+  --color-palette-dusk-deep: #181A3B;
+  --color-palette-phone-glow: #6EE7F9;
+  --color-palette-warning-pink: #FF4F8B;
+  --color-palette-ink: #161616;
+  --color-palette-cream: #FFF8E7;
+  --color-palette-stone: #8C7A6B;
+  --color-palette-gold: #F4C430;
+  --font-display: 'Silkscreen', 'Pixelify Sans', monospace;
+  --font-body: 'VT323', monospace;
+  --spacing-px: 2px;
+  --spacing-grid: 4px;
+  --spacing-card: 16px;
+  --border-width: 2px;
+  --border-bevel: 2px;
+}
