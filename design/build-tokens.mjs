@@ -36,17 +36,16 @@ StyleDictionary.registerFormat({
       'package app.spineless.ui.theme',
       '',
       'import androidx.compose.ui.graphics.Color',
-      '',
-      'object SpinelessColors {'
+      ''
     ];
     for (const token of dictionary.allTokens) {
       if (token.path[0] === 'color' && token.path[1] === 'palette') {
         const name = toCamelCase(token.path[2]);
         const pascal = name.charAt(0).toUpperCase() + name.slice(1);
-        lines.push(`    val ${pascal} = ${hexToKotlinColor(token.$value ?? token.value)}`);
+        lines.push(`val ${pascal} = ${hexToKotlinColor(token.$value ?? token.value)}`);
       }
     }
-    lines.push('}', '');
+    lines.push('');
     return lines.join('\n');
   }
 });
