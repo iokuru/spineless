@@ -1,0 +1,246 @@
+package app.spineless.data.repository
+
+import android.content.Context
+import androidx.glance.appwidget.updateAll
+import app.spineless.api.gen.api.DefaultApi
+import app.spineless.api.gen.infrastructure.ApiClient
+import app.spineless.api.gen.model.AuthResponse
+import app.spineless.api.gen.model.EmoteKind
+import app.spineless.api.gen.model.ExplainChatRequest
+import app.spineless.api.gen.model.IngestUsageRequest
+import app.spineless.api.gen.model.LeaderboardResponse
+import app.spineless.api.gen.model.MuseumResponse
+import app.spineless.api.gen.model.Receipt
+import app.spineless.api.gen.model.SendEmoteRequest
+import app.spineless.api.gen.model.SlangIntensity
+import app.spineless.api.gen.model.StatsResponse
+import app.spineless.api.gen.model.StatusSnapshot
+import app.spineless.api.gen.model.UpdateMeRequest
+import app.spineless.api.gen.model.UsageEventInput
+import app.spineless.api.gen.model.UsageSource
+import app.spineless.data.local.AuthPreferences
+import app.spineless.data.local.PendingUsageDao
+import app.spineless.data.local.PendingUsageEntity
+import app.spineless.data.local.StatusUpdate
+import app.spineless.data.local.StoredSnapshot
+import app.spineless.data.usage.UsageStatsCollector
+import app.spineless.widget.SpinelessWidget
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.util.UUID
+
+class SpinelessRepository(
+    private val context: Context,
+    private val prefs: AuthPreferences,
+    private val dao: PendingUsageDao,
+    private val collector: UsageStatsCollector,
+) {
+    val snapshotFlow: Flow<StoredSnapshot> = prefs.snapshotFlow
+
+    private suspend fun api(): DefaultApi {
+        val snap = prefs.snapshotFlow.first()
+        ApiClient.accessToken = snap.accessToken.ifEmpty { null }
+        return DefaultApi(basePath = snap.apiBaseUrl)
+    }
+
+    suspend fun loginDemo(): Result<AuthResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res = api().authDemo()
+                prefs.saveTokens(res.accessToken, res.refreshToken, res.user.handle)
+                refreshStatus().getOrNull()
+                res
+            }
+        }
+
+    suspend fun loginGoogle(idToken: String): Result<AuthResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res =
+                    api().authGoogle(
+                        app.spineless.api.gen.model.GoogleAuthRequest(
+                            idToken = idToken,
+                            deviceName = android.os.Build.MODEL,
+                            platform = "android",
+                        ),
+                    )
+                prefs.saveTokens(res.accessToken, res.refreshToken, res.user.handle)
+                refreshStatus().getOrNull()
+                res
+            }
+        }
+
+    suspend fun refreshStatus(): Result<StatusSnapshot> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val snap = api().getStatus()
+                persistStatus(snap)
+                snap
+            }
+        }
+
+    private suspend fun persistStatus(snap: StatusSnapshot) {
+        prefs.saveStatus(
+            StatusUpdate(
+                mood = snap.mood.value,
+                moodLabel = snap.label,
+                tagline = snap.tagline,
+                doomMinutesToday = snap.doomMinutesToday,
+                dailyBudgetMinutes = snap.dailyBudgetMinutes,
+                scrollMetersToday = snap.scrollMetersToday.toInt(),
+                auraBalance = snap.auraBalance,
+                streakDays = snap.streakDays,
+            ),
+        )
+        SpinelessWidget().updateAll(context)
+    }
+
+    suspend fun queueManualUsage(
+        appOrDomain: String,
+        minutes: Int,
+    ): Int =
+        withContext(Dispatchers.IO) {
+            val now = Instant.now()
+            val entity =
+                PendingUsageEntity(
+                    clientEventId = "android-${UUID.randomUUID()}",
+                    appOrDomain = appOrDomain,
+                    startedAtIso = now.minusSeconds(minutes * 60L).toString(),
+                    endedAtIso = now.toString(),
+                    durationSeconds = (minutes * 60).coerceIn(1, 86400),
+                    scrollMeters = minutes * 2.2,
+                    createdAtMs = now.toEpochMilli(),
+                )
+            dao.insertAll(listOf(entity))
+            syncPendingEvents()
+            dao.countPending()
+        }
+
+    suspend fun collectAndSyncSystemUsage(): Int =
+        withContext(Dispatchers.IO) {
+            val nowMs = System.currentTimeMillis()
+            val sinceMs = nowMs - 3600_000L
+            val defaults =
+                setOf(
+                    "com.zhiliaoapp.musically",
+                    "com.instagram.android",
+                    "com.google.android.youtube",
+                    "com.reddit.frontpage",
+                )
+            val collected = collector.collectSince(sinceMs, nowMs, defaults)
+            if (collected.isNotEmpty()) {
+                dao.insertAll(collected)
+            }
+            syncPendingEvents()
+        }
+
+    suspend fun syncPendingEvents(): Int =
+        withContext(Dispatchers.IO) {
+            val snap = prefs.snapshotFlow.first()
+            if (snap.accessToken.isEmpty()) return@withContext 0
+            val pending = dao.getPending(100)
+            if (pending.isEmpty()) return@withContext 0
+
+            val payload =
+                pending.map { item ->
+                    UsageEventInput(
+                        clientEventId = item.clientEventId,
+                        source = UsageSource.ANDROID,
+                        appOrDomain = item.appOrDomain,
+                        startedAt = item.startedAtIso,
+                        endedAt = item.endedAtIso,
+                        durationSeconds = item.durationSeconds,
+                        scrollMeters = item.scrollMeters,
+                    )
+                }
+
+            val res =
+                runCatching {
+                    api().ingestUsageEvents(IngestUsageRequest(events = payload))
+                }.getOrNull() ?: return@withContext 0
+
+            dao.deleteByIds(pending.map { it.clientEventId })
+            persistStatus(res.status)
+            res.accepted
+        }
+
+    suspend fun fetchStats(): Result<StatsResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching { api().getStats(days = 7) }
+        }
+
+    suspend fun fetchReceipts(): Result<List<Receipt>> =
+        withContext(Dispatchers.IO) {
+            runCatching { api().listReceipts().receipts }
+        }
+
+    suspend fun generateReceipt(): Result<Receipt> =
+        withContext(Dispatchers.IO) {
+            runCatching { api().generateReceipt() }
+        }
+
+    suspend fun fetchMuseum(): Result<MuseumResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching { api().getMuseum() }
+        }
+
+    suspend fun equipCosmetic(cosmeticId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                api().equipCosmetic(cosmeticId)
+                refreshStatus().getOrNull()
+                Unit
+            }
+        }
+
+    suspend fun fetchLeaderboard(): Result<LeaderboardResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching { api().getLeaderboard() }
+        }
+
+    suspend fun sendEmote(
+        toUserId: String,
+        kind: EmoteKind,
+    ): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                api().sendEmote(SendEmoteRequest(toUserId = toUserId, kind = kind))
+                Unit
+            }
+        }
+
+    suspend fun explainChat(messageId: String): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                api().explainChatMessage(ExplainChatRequest(messageId = messageId)).plainEnglish ?: ""
+            }
+        }
+
+    suspend fun updateBudgetAndSlang(
+        budgetMinutes: Int,
+        intensity: SlangIntensity,
+    ): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                api().updateMe(
+                    UpdateMeRequest(
+                        dailyBudgetMinutes = budgetMinutes,
+                        slangIntensity = intensity,
+                    ),
+                )
+                refreshStatus().getOrNull()
+                Unit
+            }
+        }
+
+    suspend fun updateApiUrl(url: String) {
+        prefs.saveApiBaseUrl(url)
+    }
+
+    suspend fun logout() {
+        prefs.clearSession()
+    }
+}
