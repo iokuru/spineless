@@ -48,3 +48,38 @@ jobs:
       - name: run go tests with race detector
         working-directory: api
         run: go test -race -v ./...
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: lint, build, and unit test web
+        working-directory: web
+        run: npm run lint && npm run build && npm test
+      - name: install playwright chromium
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: run playwright end to end tests
+        working-directory: web
+        run: npm run test:e2e
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: lint, build, and test extension
+        working-directory: extension
+        run: npm ci && npm run lint && npm run build && npm test
