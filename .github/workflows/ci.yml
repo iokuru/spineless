@@ -96,3 +96,36 @@ jobs:
       - name: verify android lint, tests, and debug apk
         working-directory: android
         run: chmod +x gradlew && ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: start docker compose stack
+        run: docker compose up --build -d
+      - name: wait for api and web
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/healthz >/dev/null && curl -sf http://localhost:5173 >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: install playwright chromium
+        working-directory: web
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: run end to end integration tests
+        working-directory: web
+        env:
+          E2E_BASE_URL: http://localhost:5173
+        run: npm run test:e2e
+      - name: tear down docker compose
+        if: always()
+        run: docker compose down -v
