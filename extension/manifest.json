@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Spineless",
+  "version": "1.0.0",
+  "description": "Tracks scroll distance in meters and time on configurable doom domains.",
+  "permissions": ["storage", "alarms", "tabs"],
+  "host_permissions": ["http://localhost:8080/*", "http://127.0.0.1:8080/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Spineless"
+  }
+}

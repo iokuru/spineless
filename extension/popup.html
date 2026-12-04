@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Spineless</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 12px;
+        font-family: monospace;
+        background: #f2d7a0;
+        color: #161616;
+      }
+      .card {
+        background: #fff8e7;
+        border: 2px solid #161616;
+        padding: 10px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        border: 2px solid #161616;
+        padding: 4px;
+        margin-top: 4px;
+      }
+      button {
+        margin-top: 10px;
+        border: 2px solid #161616;
+        background: #3e8e41;
+        color: #fff8e7;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      #status {
+        margin-top: 8px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <strong>SPINELESS TRACKER</strong>
+      <div id="status">Loading...</div>
+      <label for="api-url">API URL</label>
+      <input id="api-url" type="text" />
+      <label for="domains">Doom Domains</label>
+      <input id="domains" type="text" />
+      <button id="connect-btn" type="button">Demo Connect</button>
+      <button id="sync-btn" type="button" style="background: #c8603a">Save & Sync</button>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
