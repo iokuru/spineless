@@ -1,0 +1,23 @@
+{
+  "name": "spineless-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "codegen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.ts",
+    "build": "tsc --noEmit && vite build",
+    "lint": "tsc --noEmit && eslint src && knip",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.26.0",
+    "@types/chrome": "^0.0.320",
+    "eslint": "^9.26.0",
+    "knip": "^5.57.0",
+    "openapi-typescript": "^7.6.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.32.1",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  }
+}
