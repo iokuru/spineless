@@ -18,7 +18,7 @@ codegen:
 	cd extension && npm run codegen
 
 lint:
-	cd api && go vet ./... && staticcheck ./... && golangci-lint run
+	cd api && go vet ./... && staticcheck ./... && golangci-lint run --config ../.golangci.yml
 	cd web && npm run lint
 	cd extension && npm run lint
 
