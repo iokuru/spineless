@@ -1,0 +1,26 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "moods": {
+    "locked_in": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4
+    },
+    "mid": {
+      "row": 1,
+      "frames": 4,
+      "fps": 4
+    },
+    "cooked": {
+      "row": 2,
+      "frames": 4,
+      "fps": 6
+    },
+    "terminally_online": {
+      "row": 3,
+      "frames": 4,
+      "fps": 4
+    }
+  }
+}
