@@ -1,0 +1,267 @@
+{
+  "version": "1.0.0",
+  "intensities": ["normal", "cooked", "fully_brainrot"],
+  "slang_terms": [
+    "locked in",
+    "mid",
+    "cooked",
+    "terminally online",
+    "aura",
+    "brainrot",
+    "delulu",
+    "no cap",
+    "skibidi",
+    "sigma",
+    "npc",
+    "touch grass",
+    "ratio",
+    "main character",
+    "rizz",
+    "sus",
+    "oomf",
+    "chopped"
+  ],
+  "statuses": {
+    "locked_in": {
+      "label": {
+        "normal": "Focused",
+        "cooked": "Locked In",
+        "fully_brainrot": "Max Aura Locked In"
+      },
+      "tagline": {
+        "normal": "Under budget. Your spine remains intact.",
+        "cooked": "Locked in. Zero wasted meters on the feed.",
+        "fully_brainrot": "Infinite aura, zero brainrot, certified desert sigma."
+      },
+      "plain_english": "You stayed under your daily screen time budget and avoided long scroll sessions."
+    },
+    "mid": {
+      "label": {
+        "normal": "Slipping",
+        "cooked": "Mid",
+        "fully_brainrot": "Chopped and Mid"
+      },
+      "tagline": {
+        "normal": "Over budget or lingering in one app too long.",
+        "cooked": "Looking kind of mid right now. Put the glass brick down.",
+        "fully_brainrot": "Mid behavior detected. Your aura bar is taking chip damage."
+      },
+      "plain_english": "You went over your daily budget or had a single session lasting at least thirty minutes."
+    },
+    "cooked": {
+      "label": {
+        "normal": "Overheated",
+        "cooked": "Cooked",
+        "fully_brainrot": "Deep Fried Brainrot"
+      },
+      "tagline": {
+        "normal": "Two hours on doom apps. Hydration is falling.",
+        "cooked": "You are cooked. Two hours gone to vertical video.",
+        "fully_brainrot": "Utterly cooked, no cap. Even the 3 AM owl is judging."
+      },
+      "plain_english": "You spent two or more hours on your selected distracting apps today."
+    },
+    "terminally_online": {
+      "label": {
+        "normal": "Critical Scroll",
+        "cooked": "Terminally Online",
+        "fully_brainrot": "Peak Delulu Terminally Online"
+      },
+      "tagline": {
+        "normal": "Four hours today or scrolling between 2 AM and 5 AM.",
+        "cooked": "Terminally online. Touch grass before the needles fall off.",
+        "fully_brainrot": "Full NPC mode in the glow. Minus ten thousand aura."
+      },
+      "plain_english": "You crossed four hours on distracting apps today, or scrolled between 2 AM and 5 AM."
+    }
+  },
+  "achievements": {
+    "first_touch_grass": {
+      "name": {
+        "normal": "First Dry Day",
+        "cooked": "Touched Grass",
+        "fully_brainrot": "Certified Grass Toucher"
+      },
+      "description": "Finish a full day under your doom budget.",
+      "unlock_line": {
+        "normal": "One full day under budget recorded.",
+        "cooked": "You touched grass today. Rare W.",
+        "fully_brainrot": "No cap, you beat the feed and kept your aura."
+      }
+    },
+    "streak_three": {
+      "name": {
+        "normal": "Three Day Streak",
+        "cooked": "Three Day Lock In",
+        "fully_brainrot": "Three Peat Sigma"
+      },
+      "description": "Stay locked in for three consecutive days.",
+      "unlock_line": {
+        "normal": "Three consecutive days under budget.",
+        "cooked": "Three days locked in. Sunglasses earned.",
+        "fully_brainrot": "Three straight days locked in. Main character energy."
+      }
+    },
+    "streak_seven": {
+      "name": {
+        "normal": "Seven Day Streak",
+        "cooked": "Week of Iron Spine",
+        "fully_brainrot": "Seven Day Aura Farm"
+      },
+      "description": "Stay locked in for seven consecutive days.",
+      "unlock_line": {
+        "normal": "One full week under your daily doom budget.",
+        "cooked": "Seven days locked in. The algorithm is starving.",
+        "fully_brainrot": "Seven days of pure aura farming. Algorithm got ratioed."
+      }
+    },
+    "night_owl_survivor": {
+      "name": {
+        "normal": "Zero Night Scrolls",
+        "cooked": "Dodged the Owl",
+        "fully_brainrot": "Ghosting the 3 AM Owl"
+      },
+      "description": "Go seven days with zero scrolling between 2 AM and 5 AM.",
+      "unlock_line": {
+        "normal": "Seven nights without late-night scrolling.",
+        "cooked": "The 3 AM owl went hungry all week.",
+        "fully_brainrot": "Owl got aired seven nights straight. Zero delulu hours."
+      }
+    },
+    "kilometer_club": {
+      "name": {
+        "normal": "One Kilometer Scrolled",
+        "cooked": "Thumb Marathon",
+        "fully_brainrot": "One Thousand Meters of Brainrot"
+      },
+      "description": "Accumulate one thousand meters of tracked scroll distance.",
+      "unlock_line": {
+        "normal": "Your thumb traveled one thousand meters.",
+        "cooked": "One thousand meters scrolled. Your thumb has calves.",
+        "fully_brainrot": "A whole kilometer of brainrot. Put the phone in a museum."
+      }
+    },
+    "receipt_collector": {
+      "name": {
+        "normal": "First Weekly Receipt",
+        "cooked": "Caught in 4K",
+        "fully_brainrot": "Printed Receipts No Cap"
+      },
+      "description": "Generate your first weekly Receipts report.",
+      "unlock_line": {
+        "normal": "Your first weekly summary is printed.",
+        "cooked": "Thermal paper never lies.",
+        "fully_brainrot": "Your screen time got printed in 4K. Sus behavior."
+      }
+    }
+  },
+  "notifications": {
+    "status_drop_mid": {
+      "normal": "Budget exceeded. Your cactus looks concerned.",
+      "cooked": "You slipped to mid. Close the feed before it gets worse.",
+      "fully_brainrot": "Mid alert. Your aura bar just lost health."
+    },
+    "status_drop_cooked": {
+      "normal": "Two hours on doom apps reached today.",
+      "cooked": "Officially cooked. Two hours scrolled away.",
+      "fully_brainrot": "You are cooked, no cap. Step away from the phone glow."
+    },
+    "status_drop_terminally_online": {
+      "normal": "Critical screen time or late-night scroll detected.",
+      "cooked": "Terminally online. Put the phone face down.",
+      "fully_brainrot": "Terminally online NPC alert. Touch grass immediately."
+    },
+    "late_night_owl": {
+      "normal": "Late-night scrolling detected after 2 AM.",
+      "cooked": "The 3 AM owl sees you scrolling. Go to sleep.",
+      "fully_brainrot": "2 AM brainrot detected. Minus aura until sunrise."
+    },
+    "emote_poke": {
+      "normal": "A friend sent an emote to your cactus.",
+      "cooked": "A friend just ratioed your cactus.",
+      "fully_brainrot": "Oomf dropped an emote on your pot. Aura check."
+    }
+  },
+  "chat_phrases": {
+    "locked_in": {
+      "normal": [
+        "Under budget today. Keep that pace going.",
+        "Solid discipline. Zero wasted scroll time so far."
+      ],
+      "cooked": [
+        "Locked in today. The feed lost and you won.",
+        "Clean meters today. Sunglasses stay on."
+      ],
+      "fully_brainrot": [
+        "Locked in with peak aura. The algorithm is crying.",
+        "Zero brainrot detected today. Main character behavior."
+      ]
+    },
+    "mid": {
+      "normal": [
+        "You crossed your daily budget. Consider wrapping up.",
+        "Long session spotted. Give your eyes ten minutes off screen."
+      ],
+      "cooked": [
+        "Looking mid right now. Close the tab before you get cooked.",
+        "That session length is sus. Drop the scroll."
+      ],
+      "fully_brainrot": [
+        "Mid check failed. Your aura bar is taking damage.",
+        "Chopped pacing right there. Put the doom app down."
+      ]
+    },
+    "cooked": {
+      "normal": [
+        "Over two hours on doom apps today. Time for a break.",
+        "Your cactus is drooping from two hours of scrolling."
+      ],
+      "cooked": [
+        "You are cooked. Two hours evaporated into the feed.",
+        "Spiral eyes unlocked. Stop feeding the scroll odometer."
+      ],
+      "fully_brainrot": [
+        "Deep fried brainrot. Two hours gone, no cap.",
+        "Cooked beyond recovery today. Touch grass right now."
+      ]
+    },
+    "terminally_online": {
+      "normal": [
+        "Four hours or late-night usage reached. Log off for tonight.",
+        "Heavy scroll day detected. Put the phone in another room."
+      ],
+      "cooked": [
+        "Terminally online. Even the desert skull came out.",
+        "Four hours or 3 AM scrolling. Your spine has left the chat."
+      ],
+      "fully_brainrot": [
+        "Terminally online delulu hours. Minus infinite aura.",
+        "Full NPC stare in the phone glow. Touch grass immediately."
+      ]
+    }
+  },
+  "receipts": {
+    "verdict": {
+      "locked_in": {
+        "normal": "PASSED BUDGET CHECK. MINIMAL SCROLL WASTE.",
+        "cooked": "LOCKED IN ALL WEEK. ZERO FEED TAX.",
+        "fully_brainrot": "AURA FARM COMPLETE. ALGORITHM RATIOED."
+      },
+      "mid": {
+        "normal": "SLIGHT OVERAGE. WATCH LONG SESSIONS.",
+        "cooked": "MID WEEK. THUMB WORKED OVERTIME.",
+        "fully_brainrot": "CHOPPED PACING. MID AURA BALANCE."
+      },
+      "cooked": {
+        "normal": "HIGH DOOM APP TOTAL. REDUCE DAILY LIMIT.",
+        "cooked": "COOKED RECEIPT. DOOM APPS ATE YOUR WEEK.",
+        "fully_brainrot": "DEEP FRIED BRAINROT. ZERO GRASS TOUCHED."
+      },
+      "terminally_online": {
+        "normal": "CRITICAL USAGE AND LATE NIGHT SESSIONS.",
+        "cooked": "TERMINALLY ONLINE. THE OWL OWNS YOU.",
+        "fully_brainrot": "DELULU HOURS MAXED. AURA BANKRUPT."
+      }
+    }
+  }
+}
