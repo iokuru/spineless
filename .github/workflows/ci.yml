@@ -26,3 +26,25 @@ jobs:
       - name: build and test design system
         working-directory: design
         run: npm ci && npm run build && npm test
+
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache-dependency-path: api/go.sum
+      - name: install staticcheck
+        run: go install honnef.co/go/tools/cmd/staticcheck@latest
+      - name: run go vet and staticcheck
+        working-directory: api
+        run: go vet ./... && "$(go env GOPATH)/bin/staticcheck" ./...
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: latest
+          working-directory: api
+          args: --config ../.golangci.yml
+      - name: run go tests with race detector
+        working-directory: api
+        run: go test -race -v ./...
