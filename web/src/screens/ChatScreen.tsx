@@ -18,6 +18,7 @@ export function ChatScreen() {
   const [plainOpenIds, setPlainOpenIds] = useState<Record<string, boolean>>({});
   const [explainedMap, setExplainedMap] = useState<Record<string, string>>({});
   const [voiceOn, setVoiceOn] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const statusQuery = useQuery({
     queryKey: ['status'],
@@ -89,30 +90,65 @@ export function ChatScreen() {
   const moodLabel = statusQuery.data?.label ?? 'Locked In';
 
   return (
-    <div className="pixel-panel overflow-hidden flex flex-col h-[600px]">
+    <div className="pixel-panel overflow-hidden flex flex-col h-[600px] relative">
       <div className="bg-[#181A3B] text-[#FFF8E7] border-b-2 border-[#161616] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
-          <PixelCactusMini mood={mood} />
+          <div
+            className={`p-1 border-2 ${
+              streamingText !== null ? 'border-[#6EE7F9] pixel-bounce' : 'border-[#3E8E41]'
+            }`}
+          >
+            <PixelCactusMini mood={mood} />
+          </div>
           <div>
-            <div className="font-pixel text-sm text-[#F4C430]">CACTUS CHAT</div>
+            <div className="font-pixel text-sm text-[#F4C430]">
+              CACTUS CHAT {streamingText !== null ? '...' : ''}
+            </div>
             <div className="text-sm text-[#6EE7F9]">
               Status: {moodLabel} | {statusQuery.data?.doomMinutesToday ?? 0}m scrolled today
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            sfx.click();
-            setVoiceOn((v) => !v);
-          }}
-          className={`pixel-btn px-3 py-1 text-xs ${
-            voiceOn ? 'bg-[#6EE7F9] text-[#161616]' : 'bg-[#2B2D5E] text-[#FFF8E7]'
-          }`}
-        >
-          {voiceOn ? 'Voice On' : 'Voice Off'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              setPrivacyOpen((v) => !v);
+            }}
+            className="pixel-btn px-2.5 py-1 text-xs bg-[#2B2D5E] text-[#FAF0D4]"
+          >
+            Privacy
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              setVoiceOn((v) => !v);
+            }}
+            className={`pixel-btn px-3 py-1 text-xs ${
+              voiceOn ? 'bg-[#6EE7F9] text-[#161616]' : 'bg-[#2B2D5E] text-[#FFF8E7]'
+            }`}
+          >
+            {voiceOn ? 'Voice On' : 'Voice Off'}
+          </button>
+        </div>
       </div>
+
+      {privacyOpen && (
+        <div className="bg-[#2B2D5E] border-b-2 border-[#161616] px-4 py-2.5 text-base text-[#FAF0D4] flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Privacy scope: chat reads only per-domain duration and scroll meters. Zero feed or message content is recorded.
+          </span>
+          <button
+            type="button"
+            onClick={() => setPrivacyOpen(false)}
+            className="pixel-btn px-2 py-0.5 text-[10px] bg-[#3E8E41] text-[#FFF8E7]"
+          >
+            Got It
+          </button>
+        </div>
+      )}
 
       <div
         className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#181A3B]"

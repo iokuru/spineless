@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import { PixelCactusMini } from '../components/PixelCactusMini';
+import { PixelIcon } from '../components/PixelIcons';
 import type { EmoteKind } from '../api/types';
 import { sfx } from '../lib/sound';
 
@@ -63,12 +64,59 @@ export function SocialScreen() {
     addMutation.mutate(handleInput.trim());
   }
 
+  const rankings = lbQuery.data?.entries ?? [];
+  const podiumOrder = [rankings[1], rankings[0], rankings[2]].filter(
+    (e): e is NonNullable<typeof e> => Boolean(e)
+  );
+
   return (
     <div className="space-y-4">
-      <div className="pixel-panel p-4 space-y-3" data-testid="leaderboard-table">
-        <h2 className="font-pixel text-base text-[#F4C430]">Aura Rankings</h2>
+      <div className="pixel-panel p-4 space-y-4" data-testid="leaderboard-table">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-pixel text-base text-[#F4C430]">Aura Rankings</h2>
+          <span className="text-sm text-[#6EE7F9]">Season Spine Podium</span>
+        </div>
+
+        {podiumOrder.length > 0 && (
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3 pb-2">
+            {podiumOrder.map((entry) => {
+              const isFirst = entry.rank === 1;
+              const isSecond = entry.rank === 2;
+              const heightCls = isFirst ? 'h-20' : isSecond ? 'h-14' : 'h-10';
+              const toneBorder = isFirst
+                ? 'border-[#F4C430] bg-[#2B2D5E]'
+                : isSecond
+                  ? 'border-[#FAF0D4] bg-[#181A3B]'
+                  : 'border-[#C8603A] bg-[#181A3B]';
+              const standColor = isFirst
+                ? 'bg-[#F4C430] text-[#161616]'
+                : isSecond
+                  ? 'bg-[#FAF0D4] text-[#161616]'
+                  : 'bg-[#C8603A] text-[#FFF8E7]';
+
+              return (
+                <div key={entry.userId} className="flex flex-col items-center text-center gap-1.5">
+                  {isFirst && <PixelIcon name="crown" size={20} className="pixel-bounce" />}
+                  <div className={`p-2 border-4 ${toneBorder}`}>
+                    <PixelCactusMini mood={entry.mood} />
+                  </div>
+                  <div className="font-pixel text-[10px] text-[#FFF8E7] truncate max-w-full">
+                    {entry.displayName}
+                  </div>
+                  <div className="text-sm text-[#6BC25F]">{entry.auraBalance} AURA</div>
+                  <div
+                    className={`w-full ${heightCls} border-2 border-[#161616] flex items-center justify-center font-pixel text-sm ${standColor}`}
+                  >
+                    #{entry.rank}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="space-y-2">
-          {(lbQuery.data?.entries ?? []).map((row) => (
+          {rankings.map((row) => (
             <div
               key={row.userId}
               className={`pixel-subpanel flex flex-wrap items-center justify-between gap-2 p-2.5 ${
