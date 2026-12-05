@@ -1,4 +1,4 @@
-import { fetchStatus, postDemoAuth, postUsageBatch } from './client';
+import { fetchStatus, postClaimPairCode, postDemoAuth, postUsageBatch } from './client';
 import { buildUsageEvent, matchDoomDomain, type UsageEventInput } from './tracker';
 
 interface StoredState {
@@ -13,7 +13,16 @@ interface StoredState {
 const DEFAULT_STATE: StoredState = {
   apiBase: 'http://localhost:8080',
   accessToken: null,
-  doomDomains: ['tiktok.com', 'instagram.com', 'youtube.com', 'reddit.com', 'x.com'],
+  doomDomains: [
+    'instagram.com',
+    'youtube.com',
+    'snapchat.com',
+    'sharechat.com',
+    'mojapp.in',
+    'x.com',
+    'reddit.com',
+    'jiocinema.com'
+  ],
   queue: [],
   lastMood: 'locked_in',
   metersToday: 0
@@ -57,6 +66,7 @@ interface IncomingMessage {
   endedAt?: number;
   meters?: number;
   apiBase?: string;
+  code?: string;
   doomDomains?: string[];
 }
 
@@ -94,6 +104,26 @@ chrome.runtime.onMessage.addListener((msg: IncomingMessage, _sender, sendRespons
       sendResponse({ ok: true, mood: snap.mood, metersToday: snap.scrollMetersToday });
     })().catch((err: unknown) => {
       sendResponse({ ok: false, error: err instanceof Error ? err.message : 'connect failed' });
+    });
+    return true;
+  }
+
+  if (msg.type === 'claim_pair' && msg.code) {
+    void (async () => {
+      const st = await loadState();
+      const apiBase = msg.apiBase ?? st.apiBase;
+      const auth = await postClaimPairCode(apiBase, msg.code ?? '');
+      const snap = await fetchStatus(apiBase, auth.accessToken);
+      await chrome.storage.local.set({
+        apiBase,
+        accessToken: auth.accessToken,
+        doomDomains: auth.user.doomDomains,
+        lastMood: snap.mood,
+        metersToday: snap.scrollMetersToday
+      });
+      sendResponse({ ok: true, mood: snap.mood, metersToday: snap.scrollMetersToday });
+    })().catch((err: unknown) => {
+      sendResponse({ ok: false, error: err instanceof Error ? err.message : 'pair failed' });
     });
     return true;
   }

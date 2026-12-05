@@ -1,14 +1,25 @@
 const apiInput = document.getElementById('api-url') as HTMLInputElement;
+const pairInput = document.getElementById('pair-code') as HTMLInputElement;
 const domainsInput = document.getElementById('domains') as HTMLInputElement;
 const statusEl = document.getElementById('status') as HTMLDivElement;
 const connectBtn = document.getElementById('connect-btn') as HTMLButtonElement;
+const pairBtn = document.getElementById('pair-btn') as HTMLButtonElement;
 const syncBtn = document.getElementById('sync-btn') as HTMLButtonElement;
 
 async function refreshUI(): Promise<void> {
   const st = await chrome.storage.local.get({
     apiBase: 'http://localhost:8080',
     accessToken: null,
-    doomDomains: ['tiktok.com', 'instagram.com', 'youtube.com', 'reddit.com', 'x.com'],
+    doomDomains: [
+      'instagram.com',
+      'youtube.com',
+      'snapchat.com',
+      'sharechat.com',
+      'mojapp.in',
+      'x.com',
+      'reddit.com',
+      'jiocinema.com'
+    ],
     lastMood: 'locked_in',
     metersToday: 0,
     queue: []
@@ -24,6 +35,18 @@ connectBtn.addEventListener('click', () => {
   chrome.runtime.sendMessage(
     { type: 'demo_connect', apiBase: apiInput.value.trim() },
     () => {
+      void refreshUI();
+    }
+  );
+});
+
+pairBtn.addEventListener('click', () => {
+  const code = pairInput.value.trim().toUpperCase();
+  if (!code) return;
+  chrome.runtime.sendMessage(
+    { type: 'claim_pair', apiBase: apiInput.value.trim(), code },
+    () => {
+      pairInput.value = '';
       void refreshUI();
     }
   );
