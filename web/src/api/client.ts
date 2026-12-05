@@ -79,8 +79,17 @@ class ApiClient {
     }
   }
 
+  private shouldUseStaticDemo(): boolean {
+    if (this.apiBase) return false;
+    if (import.meta.env.VITE_STATIC_DEMO === 'true') return true;
+    if (typeof window === 'undefined') return false;
+    const h = window.location.hostname;
+    return h.endsWith('.vercel.app') || h.endsWith('.netlify.app');
+  }
+
   logout(): void {
     const rt = this.refreshToken;
+    const wasStatic = this.staticMode;
     this.accessToken = null;
     this.refreshToken = null;
     this.staticMode = false;
@@ -89,7 +98,7 @@ class ApiClient {
       localStorage.removeItem(REFRESH_KEY);
       localStorage.removeItem(MODE_KEY);
     }
-    if (rt && !this.staticMode) {
+    if (rt && !wasStatic) {
       void fetch(`${this.apiBase}/v1/auth/logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -130,7 +139,7 @@ class ApiClient {
   }
 
   async loginDemo(): Promise<AuthResponse> {
-    if (import.meta.env.VITE_STATIC_DEMO === 'true' && !this.apiBase) {
+    if (this.shouldUseStaticDemo()) {
       const auth = demoAdapter.authDemo();
       this.saveTokens(auth, true);
       return auth;
@@ -154,7 +163,7 @@ class ApiClient {
   }
 
   async claimPairCode(code: string): Promise<AuthResponse> {
-    if (import.meta.env.VITE_STATIC_DEMO === 'true' && !this.apiBase) {
+    if (this.shouldUseStaticDemo()) {
       const auth = demoAdapter.claimPairCode();
       this.saveTokens(auth, true);
       return auth;
