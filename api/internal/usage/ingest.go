@@ -166,7 +166,7 @@ func (s *Service) IngestBatch(ctx context.Context, userID uuid.UUID, events []ge
 			continue
 		}
 
-		localDayStr := status.LocalDateString(ev.StartedAt, loc)
+		localDayStr := status.LocalDateString(ev.EndedAt, loc)
 		dayDate, _ := time.Parse("2006-01-02", localDayStr)
 		pgDate := pgtype.Date{Time: dayDate, Valid: true}
 

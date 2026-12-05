@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/iokuru/spineless/api/internal/db"
+	"github.com/iokuru/spineless/api/internal/status"
 )
 
 func ToPGUUID(id uuid.UUID) pgtype.UUID {
@@ -77,8 +78,8 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "first_touch_grass"})
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "receipt_collector"})
 
-	now := time.Now().UTC()
-	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+	nowLocal := time.Now().In(status.LoadLocation(tz))
+	today := time.Date(nowLocal.Year(), nowLocal.Month(), nowLocal.Day(), 0, 0, 0, 0, time.UTC)
 
 	seedDays := []struct {
 		offsetDays int
