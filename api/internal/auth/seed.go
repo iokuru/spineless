@@ -44,9 +44,11 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 
 	onboard := true
 	budget := int32(60)
+	tz := "Asia/Kolkata"
 	demo, err = q.UpdateUserProfile(ctx, db.UpdateUserProfileParams{
 		ID:                 demo.ID,
 		DailyBudgetMinutes: pgtype.Int4{Int32: budget, Valid: true},
+		Timezone:           pgtype.Text{String: tz, Valid: true},
 		OnboardingComplete: pgtype.Bool{Bool: onboard, Valid: true},
 	})
 	if err != nil {
@@ -64,13 +66,14 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 
 	demo, err = q.EquipUserCosmetic(ctx, db.EquipUserCosmeticParams{
 		ID:               demo.ID,
-		EquippedCosmetic: pgtype.Text{String: "cowboy_hat", Valid: true},
+		EquippedCosmetic: pgtype.Text{String: "santa_hat", Valid: true},
 	})
 	if err != nil {
 		return db.User{}, err
 	}
 
 	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "cowboy_hat"})
+	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "santa_hat"})
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "first_touch_grass"})
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "receipt_collector"})
 
@@ -87,13 +90,13 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 		auraDelta  int32
 		app        string
 	}{
-		{-6, 145, 290.5, 42, 0, "cooked", -25, "tiktok.com"},
-		{-5, 88, 175.0, 31, 0, "mid", -15, "instagram.com"},
-		{-4, 42, 84.0, 18, 0, "locked_in", 50, "youtube.com"},
-		{-3, 210, 412.2, 55, 22, "terminally_online", -35, "tiktok.com"},
-		{-2, 48, 92.4, 21, 0, "locked_in", 60, "reddit.com"},
+		{-6, 145, 290.5, 42, 0, "cooked", -25, "instagram.com"},
+		{-5, 88, 175.0, 31, 0, "mid", -15, "youtube.com"},
+		{-4, 42, 84.0, 18, 0, "locked_in", 50, "mojapp.in"},
+		{-3, 210, 412.2, 55, 22, "terminally_online", -35, "instagram.com"},
+		{-2, 48, 92.4, 21, 0, "locked_in", 60, "sharechat.com"},
 		{-1, 39, 76.8, 17, 0, "locked_in", 70, "youtube.com"},
-		{0, 35, 64.0, 15, 0, "locked_in", 0, "tiktok.com"},
+		{0, 35, 64.0, 15, 0, "locked_in", 0, "instagram.com"},
 	}
 
 	for i, d := range seedDays {
@@ -151,14 +154,14 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 		WeekEnd:           pgtype.Date{Time: weekEnd, Valid: true},
 		TotalDoomMinutes:  607,
 		TotalScrollMeters: 1194.9,
-		TopOffender:       "tiktok.com",
+		TopOffender:       "instagram.com",
 		PeakHour:          23,
 		AuraNet:           105,
 		Verdict:           "MID WEEK. THUMB WORKED OVERTIME.",
 		RoastLines: []string{
 			"607 minutes spent scrolling vertical feeds.",
 			"1,195 meters covered without leaving the couch.",
-			"tiktok.com led the damage at peak hour 23:00.",
+			"instagram.com led the damage at peak hour 23:00.",
 		},
 	})
 

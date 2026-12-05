@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -273,6 +274,85 @@ func (h *Handler) AuthLogout(w http.ResponseWriter, r *http.Request) {
 		_ = h.queries.RevokeSession(r.Context(), auth.HashRefreshToken(req.RefreshToken))
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func generatePairCode() (string, error) {
+	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	buf := make([]byte, 6)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	out := make([]byte, 6)
+	for i, b := range buf {
+		out[i] = alphabet[int(b)%len(alphabet)]
+	}
+	return string(out), nil
+}
+
+func (h *Handler) CreatePairCode(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.requireUser(w, r)
+	if !ok {
+		return
+	}
+	code, err := generatePairCode()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to generate code")
+		return
+	}
+	exp := time.Now().UTC().Add(10 * time.Minute)
+	_, err = h.queries.CreatePairCode(r.Context(), db.CreatePairCodeParams{
+		Code:      code,
+		UserID:    user.ID,
+		ExpiresAt: pgtype.Timestamptz{Time: exp, Valid: true},
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to save pairing code")
+		return
+	}
+	writeJSON(w, http.StatusOK, gen.PairCodeResponse{
+		Code:      code,
+		ExpiresAt: exp,
+	})
+}
+
+func (h *Handler) ClaimPairCode(w http.ResponseWriter, r *http.Request) {
+	var req gen.ClaimPairRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	clean := strings.ToUpper(strings.TrimSpace(req.Code))
+	if len(clean) != 6 {
+		writeError(w, http.StatusBadRequest, "invalid pairing code")
+		return
+	}
+	pc, err := h.queries.ClaimPairCode(r.Context(), clean)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "pairing code invalid or expired")
+		return
+	}
+	user, err := h.queries.GetUserByID(r.Context(), pc.UserID)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "user not found")
+		return
+	}
+	if req.DeviceName != nil && *req.DeviceName != "" {
+		platform := "android"
+		if req.Platform != nil && *req.Platform != "" {
+			platform = *req.Platform
+		}
+		_, _ = h.queries.RegisterDevice(r.Context(), db.RegisterDeviceParams{
+			UserID:     user.ID,
+			DeviceName: *req.DeviceName,
+			Platform:   platform,
+		})
+	}
+	resp, err := h.issueAuthResponse(r.Context(), user)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "session error")
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func (h *Handler) GetMe(w http.ResponseWriter, r *http.Request) {
