@@ -4,8 +4,8 @@
 @layer base {
   :root {
     --font-arcade: 'Press Start 2P', 'Silkscreen', monospace;
-    --cursor-default: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnElEQVR4AbXBwY3CMBBA0R+LGr5vbiH9l+EWfEGeCvY2sFIOaBVIQOx7qKkmHyrczdFRkw8UNnN01ORNhQdzdNTkDYU/5uioyUmFHXN01OSEwhNzdNTkQOGFOTpq8kLhwBwdNXniwo7aVs668KC2lTk6vyJi4YTCpraViFhqW5mjoyYnFO5qW4mIhW9RM3+uqSYHFnaoySYiFv7TDZuXPJF/T6tDAAAAAElFTkSuQmCC") 1 1, auto;
-    --cursor-pointer: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4AdXBIW6EQBQG4H8GzvDjRvQCc47a3gKJwIPfZCUNluvUzBVGNJnnn34LSQWpYNmi+n34jaSRNJxUYYeklZzQdy2meRlUdcQTHhd5XORxgKSRNByocaDkhE0TouGHiDjs1FiRNDxRcsKmCdGwEhGHlSNpJSdsmhBRcsIZTYgQEefxRyUnkLRKVcdpXoa+a9F3LV5xu3/C46IKK1Udp3kZ+q7FWU2IEBFXY0e/3vGqGjtvH9/4fx6AxEQyyekxwgAAAABJRU5ErkJggg==") 5 1, pointer;
+    --cursor-default: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA9UlEQVR4Ae3BwY0DIRBFwdeIGOBGCp1/GKTAjZ8EC5IPlrXWjj1jc9kqSykN7kgyviiwWeSmt8qSiw8mScYXBDaLPOitsuTig0mS8UGBzSJP9FZZcvHBJMn4gMBmkT/0Vlly8cEkybhQYLPIQb1Vllx8MEkyLhDYLPKi3ipLLj6YJBknBDaLvKm3ypKLDyZJxhsCm0VO6q2y5OKDSZLxgsBmkYNycT4hsFnkiVycpbfKPUnGhQKbRR7k4iySjCkXH0y9VZZcfDBJMi4Q2Cxyk4uzSDK+KLCZcVBKaTD1VllycRZJxgmBzYyDUkqDX0gyTgj82+wHb19ZzD804mEAAAAASUVORK5CYII=") 2 2, auto;
+    --cursor-pointer: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA0klEQVR4Ae3BMU4GIRCA0Y8JZxg6Ci/AOWw9tw1XoDBhemuE5C+IcTXZrDvN/17gD6o62JhZ4EKCs8ABVR1MvVV2KRcWMwtcQHAmOBOcCc4EZ5GTVHWwMbPACYKzyEm9VXYpl8EPzCzwC8FZ5EFVBxforbJLuQw2ZhbYCM6Cqg6m3iq7lAtLb5UrpVxYzCwwCc4iN+utsqRcBpPgLPCgqoOpt8odUi4sgjPBmeAs8I2qDqbeKv8h5cJiZoFJcBY58Pn+yh0EZ5EDL28f3EF4enL2BdMIOqHj1cH3AAAAAElFTkSuQmCC") 10 2, pointer;
   }
 
   html {
@@ -36,10 +36,15 @@
   button,
   [role="button"],
   select,
+  summary,
   input[type="submit"],
   input[type="button"],
   input[type="range"],
-  label {
+  input[type="checkbox"],
+  label,
+  .pixel-btn,
+  .pixel-card,
+  [data-testid="pixel-world-stage"] {
     cursor: var(--cursor-pointer) !important;
   }
 
