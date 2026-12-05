@@ -68,10 +68,10 @@ export function SettingsScreen({
   return (
     <div className="space-y-4 max-w-xl mx-auto">
       <div className="pixel-panel p-5 space-y-4">
-        <h2 className="font-pixel text-base">Settings</h2>
+        <h2 className="font-pixel text-base text-[#F4C430]">Settings</h2>
 
         <div>
-          <label className="font-pixel text-xs block mb-1" htmlFor="set-budget">
+          <label className="font-pixel text-xs block mb-1 text-[#FAF0D4]" htmlFor="set-budget">
             Daily Doom Budget: {budget} min
           </label>
           <input
@@ -82,12 +82,12 @@ export function SettingsScreen({
             step={15}
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
-            className="w-full accent-[#3E8E41]"
+            className="w-full accent-[#6BC25F]"
           />
         </div>
 
         <div>
-          <div className="font-pixel text-xs mb-1">Slang Intensity</div>
+          <div className="font-pixel text-xs mb-1 text-[#FAF0D4]">Slang Intensity</div>
           <div className="grid grid-cols-3 gap-2">
             {(['normal', 'cooked', 'fully_brainrot'] as const).map((lvl) => (
               <button
@@ -98,7 +98,7 @@ export function SettingsScreen({
                   setIntensity(lvl);
                 }}
                 className={`pixel-btn py-2 px-2 text-xs ${
-                  intensity === lvl ? 'bg-[#2B2D5E] text-[#6EE7F9]' : 'bg-[#FAF0D4] text-[#161616]'
+                  intensity === lvl ? 'bg-[#F4C430] text-[#161616]' : 'bg-[#181A3B] text-[#FAF0D4]'
                 }`}
               >
                 {lvl.replace('_', ' ')}
@@ -108,7 +108,7 @@ export function SettingsScreen({
         </div>
 
         <div>
-          <label className="font-pixel text-xs block mb-1" htmlFor="set-domains">
+          <label className="font-pixel text-xs block mb-1 text-[#FAF0D4]" htmlFor="set-domains">
             Doom Domains (comma separated)
           </label>
           <input
@@ -116,12 +116,12 @@ export function SettingsScreen({
             type="text"
             value={domainsText}
             onChange={(e) => setDomainsText(e.target.value)}
-            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+            className="pixel-input w-full px-3 py-1.5 text-lg"
           />
         </div>
 
         <div>
-          <label className="font-pixel text-xs block mb-1" htmlFor="set-tz">
+          <label className="font-pixel text-xs block mb-1 text-[#FAF0D4]" htmlFor="set-tz">
             Timezone
           </label>
           <input
@@ -129,7 +129,7 @@ export function SettingsScreen({
             type="text"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+            className="pixel-input w-full px-3 py-1.5 text-lg"
           />
         </div>
 
@@ -137,21 +137,21 @@ export function SettingsScreen({
           <button
             type="button"
             onClick={() => setNotify((v) => !v)}
-            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+            className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#FAF0D4] text-xs"
           >
             Notifications: {notify ? 'ON' : 'OFF'}
           </button>
           <button
             type="button"
             onClick={toggleMute}
-            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+            className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#FAF0D4] text-xs"
           >
             8-Bit Sound: {muted ? 'MUTED' : 'ON'}
           </button>
           <button
             type="button"
             onClick={onReopenOnboarding}
-            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+            className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#FAF0D4] text-xs"
           >
             Picker Wizard
           </button>
@@ -175,17 +175,17 @@ export function SettingsScreen({
           </button>
         </div>
 
-        {savedMsg && <p className="text-[#3E8E41] text-base">{savedMsg}</p>}
+        {savedMsg && <p className="text-[#6BC25F] text-base">{savedMsg}</p>}
       </div>
 
       <div className="pixel-panel p-5 space-y-3">
-        <h3 className="font-pixel text-sm">Same Account on Web, Extension, and Android</h3>
-        <p className="text-base text-[#8C7A6B]">
+        <h3 className="font-pixel text-sm text-[#F4C430]">Same Account on Web, Extension, and Android</h3>
+        <p className="text-base text-[#F2D7A0]">
           Point all devices to the same API server URL, then generate a pairing code to link your phone or Chrome extension to @{user.handle}.
         </p>
 
         <div>
-          <label className="font-pixel text-xs block mb-1" htmlFor="set-api-url">
+          <label className="font-pixel text-xs block mb-1 text-[#FAF0D4]" htmlFor="set-api-url">
             API Server URL
           </label>
           <input
@@ -194,7 +194,7 @@ export function SettingsScreen({
             value={apiUrl}
             onChange={(e) => setApiUrl(e.target.value)}
             placeholder="https://spineless-api.onrender.com"
-            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+            className="pixel-input w-full px-3 py-1.5 text-lg"
           />
         </div>
 
@@ -203,7 +203,7 @@ export function SettingsScreen({
             type="button"
             onClick={() => pairMutation.mutate()}
             disabled={pairMutation.isPending}
-            className="pixel-btn px-3 py-2 bg-[#2B2D5E] text-[#6EE7F9]"
+            className="pixel-btn px-3 py-2 bg-[#181A3B] text-[#6EE7F9]"
             data-testid="generate-pair-btn"
           >
             {pairMutation.isPending ? 'Generating...' : 'Generate Pairing Code'}
@@ -211,7 +211,7 @@ export function SettingsScreen({
 
           {pairCode && (
             <span
-              className="font-pixel text-base px-3 py-1.5 bg-[#FAF0D4] border-2 border-[#161616]"
+              className="font-pixel text-base px-3 py-1.5 bg-[#181A3B] text-[#F4C430] border-2 border-[#F4C430]"
               data-testid="pair-code-value"
             >
               {pairCode}
@@ -220,7 +220,7 @@ export function SettingsScreen({
         </div>
 
         {apiClient.isStaticMode() && (
-          <p className="text-sm text-[#994224]">
+          <p className="text-sm text-[#FF4F8B]">
             Running in browser-only static demo mode. Set a live API Server URL and sign in again to sync across devices.
           </p>
         )}
