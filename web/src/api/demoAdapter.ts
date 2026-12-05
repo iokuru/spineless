@@ -13,6 +13,7 @@ import type {
   LeaderboardResponse,
   Mood,
   MuseumResponse,
+  PairCodeResponse,
   Receipt,
   ReceiptsListResponse,
   ScreenshotParseResponse,
@@ -74,6 +75,7 @@ function isoDaysAgo(offset: number): string {
 }
 
 function initialState(): DemoState {
+  const winterNow = new Date().getMonth() === 11 || new Date().getMonth() === 0;
   return {
     user: {
       id: 'demo-user-1',
@@ -81,11 +83,29 @@ function initialState(): DemoState {
       displayName: 'Alex',
       email: 'demo@spineless.app',
       dailyBudgetMinutes: 60,
-      doomApps: ['com.zhiliaoapp.musically', 'com.instagram.android', 'com.google.android.youtube'],
-      doomDomains: ['tiktok.com', 'instagram.com', 'youtube.com', 'reddit.com', 'x.com'],
+      doomApps: [
+        'com.instagram.android',
+        'com.google.android.youtube',
+        'com.snapchat.android',
+        'in.mohalla.sharechat',
+        'in.mohalla.video',
+        'com.eterno.shortvideos',
+        'com.twitter.android',
+        'com.reddit.frontpage'
+      ],
+      doomDomains: [
+        'instagram.com',
+        'youtube.com',
+        'snapchat.com',
+        'sharechat.com',
+        'mojapp.in',
+        'x.com',
+        'reddit.com',
+        'jiocinema.com'
+      ],
       slangIntensity: 'cooked',
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      equippedCosmetic: 'cowboy_hat',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+      equippedCosmetic: winterNow ? 'santa_hat' : 'cowboy_hat',
       onboardingComplete: true,
       notificationsEnabled: true,
       streakDays: 2,
@@ -106,10 +126,10 @@ function initialState(): DemoState {
       { date: isoDaysAgo(0), doomMinutes: 35, scrollMeters: 64.0, mood: 'locked_in', auraDelta: 0, lateNightMinutes: 0 }
     ],
     topApps: [
-      { appOrDomain: 'tiktok.com', minutes: 355, scrollMeters: 702.5 },
-      { appOrDomain: 'instagram.com', minutes: 123, scrollMeters: 251.4 },
-      { appOrDomain: 'youtube.com', minutes: 81, scrollMeters: 160.8 },
-      { appOrDomain: 'reddit.com', minutes: 48, scrollMeters: 80.2 }
+      { appOrDomain: 'instagram.com', minutes: 355, scrollMeters: 702.5 },
+      { appOrDomain: 'youtube.com', minutes: 123, scrollMeters: 251.4 },
+      { appOrDomain: 'mojapp.in', minutes: 81, scrollMeters: 160.8 },
+      { appOrDomain: 'sharechat.com', minutes: 48, scrollMeters: 80.2 }
     ],
     ledger: [
       { id: 'l-5', delta: -35, reason: 'late_night_scroll', balanceAfter: 680, createdAt: new Date(Date.now() - 3600_000 * 30).toISOString() },
@@ -133,20 +153,20 @@ function initialState(): DemoState {
         weekEnd: isoDaysAgo(-1),
         totalDoomMinutes: 607,
         totalScrollMeters: 1194.9,
-        topOffender: 'tiktok.com',
+        topOffender: 'instagram.com',
         peakHour: 23,
         auraNet: 105,
         verdict: lexiconData.receipts.verdict.mid.cooked,
         roastLines: [
           '607 minutes spent scrolling vertical feeds.',
           '1,195 meters covered without leaving the couch.',
-          'tiktok.com led the damage at peak hour 23:00.'
+          'instagram.com led the damage at peak hour 23:00.'
         ],
         createdAt: new Date().toISOString()
       }
     ],
     unlockedAchievements: ['first_touch_grass', 'receipt_collector'],
-    unlockedCosmetics: ['cowboy_hat'],
+    unlockedCosmetics: ['cowboy_hat', 'santa_hat'],
     friends: [
       { id: 'f-1', handle: 'locked_in_maya', displayName: 'Maya', mood: 'locked_in', auraBalance: 920, streakDays: 6, equippedCosmetic: 'flower_crown', status: 'accepted' },
       { id: 'f-2', handle: 'desert_zen', displayName: 'Sam', mood: 'locked_in', auraBalance: 780, streakDays: 4, equippedCosmetic: 'earbuds', status: 'accepted' }
@@ -465,7 +485,8 @@ export const demoAdapter = {
       { id: 'cowboy_hat', name: 'Desert Cowboy Hat', slot: 'head' },
       { id: 'earbuds', name: 'Wired Earbuds', slot: 'head' },
       { id: 'flower_crown', name: 'Bloom Crown', slot: 'head' },
-      { id: 'tumbler_pot', name: 'Forty Ounce Tumbler Pot', slot: 'pot' }
+      { id: 'tumbler_pot', name: 'Forty Ounce Tumbler Pot', slot: 'pot' },
+      { id: 'santa_hat', name: 'Festive Santa Hat', slot: 'head' }
     ];
     const cosmetics = allCos.map((c) => ({
       ...c,
@@ -576,5 +597,16 @@ export const demoAdapter = {
     s.emotes.unshift(ev);
     saveState(s);
     return ev;
+  },
+
+  createPairCode(): PairCodeResponse {
+    return {
+      code: 'DEMO26',
+      expiresAt: new Date(Date.now() + 10 * 60_000).toISOString()
+    };
+  },
+
+  claimPairCode(): AuthResponse {
+    return this.authDemo();
   }
 };

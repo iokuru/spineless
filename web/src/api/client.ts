@@ -4,6 +4,7 @@ import type {
   AuthResponse,
   ChatHistoryResponse,
   ChatMessage,
+  ClaimPairRequest,
   EmoteEvent,
   EmoteKind,
   EmotesResponse,
@@ -12,6 +13,7 @@ import type {
   IngestUsageResponse,
   LeaderboardResponse,
   MuseumResponse,
+  PairCodeResponse,
   Receipt,
   ReceiptsListResponse,
   ScreenshotParseResponse,
@@ -25,17 +27,38 @@ import type {
 const TOKEN_KEY = 'spineless_access_token';
 const REFRESH_KEY = 'spineless_refresh_token';
 const MODE_KEY = 'spineless_static_mode';
+const API_BASE_KEY = 'spineless_api_base';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+const DEFAULT_API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
 
 class ApiClient {
   private accessToken: string | null =
     typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
   private refreshToken: string | null =
     typeof window !== 'undefined' ? localStorage.getItem(REFRESH_KEY) : null;
+  private apiBase: string =
+    typeof window !== 'undefined'
+      ? (localStorage.getItem(API_BASE_KEY) ?? DEFAULT_API_BASE)
+      : DEFAULT_API_BASE;
   private staticMode: boolean =
-    import.meta.env.VITE_STATIC_DEMO === 'true' ||
+    (import.meta.env.VITE_STATIC_DEMO === 'true' && !this.apiBase) ||
     (typeof window !== 'undefined' && localStorage.getItem(MODE_KEY) === 'true');
+
+  getApiBaseUrl(): string {
+    return this.apiBase;
+  }
+
+  setApiBaseUrl(url: string): void {
+    const clean = url.trim().replace(/\/+$/, '');
+    this.apiBase = clean;
+    if (typeof window !== 'undefined') {
+      if (clean) {
+        localStorage.setItem(API_BASE_KEY, clean);
+      } else {
+        localStorage.removeItem(API_BASE_KEY);
+      }
+    }
+  }
 
   isAuthenticated(): boolean {
     return Boolean(this.accessToken);
@@ -67,7 +90,7 @@ class ApiClient {
       localStorage.removeItem(MODE_KEY);
     }
     if (rt && !this.staticMode) {
-      void fetch(`${API_BASE}/v1/auth/logout`, {
+      void fetch(`${this.apiBase}/v1/auth/logout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: rt })
@@ -84,9 +107,9 @@ class ApiClient {
       headers.Authorization = `Bearer ${this.accessToken}`;
     }
 
-    let res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    let res = await fetch(`${this.apiBase}${path}`, { ...init, headers });
     if (res.status === 401 && this.refreshToken) {
-      const ref = await fetch(`${API_BASE}/v1/auth/refresh`, {
+      const ref = await fetch(`${this.apiBase}/v1/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: this.refreshToken })
@@ -95,7 +118,7 @@ class ApiClient {
         const auth = (await ref.json()) as AuthResponse;
         this.saveTokens(auth, false);
         headers.Authorization = `Bearer ${auth.accessToken}`;
-        res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+        res = await fetch(`${this.apiBase}${path}`, { ...init, headers });
       }
     }
 
@@ -107,13 +130,13 @@ class ApiClient {
   }
 
   async loginDemo(): Promise<AuthResponse> {
-    if (import.meta.env.VITE_STATIC_DEMO === 'true') {
+    if (import.meta.env.VITE_STATIC_DEMO === 'true' && !this.apiBase) {
       const auth = demoAdapter.authDemo();
       this.saveTokens(auth, true);
       return auth;
     }
     try {
-      const res = await fetch(`${API_BASE}/v1/auth/demo`, { method: 'POST' });
+      const res = await fetch(`${this.apiBase}/v1/auth/demo`, { method: 'POST' });
       if (!res.ok) throw new Error('demo endpoint failed');
       const auth = (await res.json()) as AuthResponse;
       this.saveTokens(auth, false);
@@ -123,6 +146,26 @@ class ApiClient {
       this.saveTokens(auth, true);
       return auth;
     }
+  }
+
+  async createPairCode(): Promise<PairCodeResponse> {
+    if (this.staticMode) return Promise.resolve(demoAdapter.createPairCode());
+    return this.request<PairCodeResponse>('/v1/auth/pair', { method: 'POST' });
+  }
+
+  async claimPairCode(code: string): Promise<AuthResponse> {
+    if (import.meta.env.VITE_STATIC_DEMO === 'true' && !this.apiBase) {
+      const auth = demoAdapter.claimPairCode();
+      this.saveTokens(auth, true);
+      return auth;
+    }
+    const payload: ClaimPairRequest = { code, deviceName: 'Web Browser', platform: 'web' };
+    const auth = await this.request<AuthResponse>('/v1/auth/pair/claim', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    this.saveTokens(auth, false);
+    return auth;
   }
 
   async loginGoogle(idToken: string): Promise<AuthResponse> {
@@ -189,7 +232,7 @@ class ApiClient {
       return demoAdapter.streamChat(content, onDelta);
     }
 
-    const res = await fetch(`${API_BASE}/v1/chat/messages`, {
+    const res = await fetch(`${this.apiBase}/v1/chat/messages`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
