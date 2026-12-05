@@ -11,6 +11,16 @@ export async function postDemoAuth(apiBase: string): Promise<AuthResponse> {
   return (await res.json()) as AuthResponse;
 }
 
+export async function postClaimPairCode(apiBase: string, code: string): Promise<AuthResponse> {
+  const res = await fetch(`${apiBase}/v1/auth/pair/claim`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, deviceName: 'Chrome Extension', platform: 'extension' })
+  });
+  if (!res.ok) throw new Error(`pair failed: ${res.status}`);
+  return (await res.json()) as AuthResponse;
+}
+
 export async function postUsageBatch(
   apiBase: string,
   accessToken: string,
