@@ -18,7 +18,7 @@ test('login, ingest mood shift, chat streaming, receipts, and leaderboard', asyn
           {
             clientEventId: `ext-ci-${now}`,
             source: 'extension',
-            appOrDomain: 'tiktok.com',
+            appOrDomain: 'instagram.com',
             startedAt: new Date(now - 95 * 60_000).toISOString(),
             endedAt: new Date(now).toISOString(),
             durationSeconds: 95 * 60,
