@@ -116,7 +116,7 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   }
 
   return (
-    <div className="min-h-screen dither-bg flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen dither-bg flex flex-col relative overflow-x-clip">
       {season.id === 'winter' &&
         AMBIENT_FLAKES.map((f) => (
           <div
