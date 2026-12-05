@@ -3,7 +3,10 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import lexiconData from '../../lexicon/lexicon.json';
 import { apiClient } from './api/client';
 import type { SlangIntensity, UserProfile } from './api/types';
+import { ProfileModal } from './components/LevelModal';
 import { PixelCactusMini } from './components/PixelCactusMini';
+import { PixelIcon, type PixelIconName } from './components/PixelIcons';
+import { computeLevelInfo } from './lib/level';
 import { getSeasonMeta } from './lib/seasons';
 import { sfx } from './lib/sound';
 import { ChatScreen } from './screens/ChatScreen';
@@ -18,13 +21,13 @@ import { StatsScreen } from './screens/StatsScreen';
 
 type Tab = 'home' | 'stats' | 'receipts' | 'chat' | 'museum' | 'social' | 'settings';
 
-const PRIMARY_TABS: Array<{ id: Tab; label: string; glyph: string }> = [
-  { id: 'home', label: 'Home', glyph: '[+]' },
-  { id: 'stats', label: 'Stats', glyph: '[=]' },
-  { id: 'receipts', label: 'Receipts', glyph: '[#]' },
-  { id: 'chat', label: 'Chat', glyph: '[>]' },
-  { id: 'museum', label: 'Museum', glyph: '[*]' },
-  { id: 'social', label: 'Friends', glyph: '[@]' }
+const PRIMARY_TABS: Array<{ id: Tab; label: string; icon: PixelIconName }> = [
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'stats', label: 'Stats', icon: 'stats' },
+  { id: 'receipts', label: 'Receipts', icon: 'receipts' },
+  { id: 'chat', label: 'Chat', icon: 'chat' },
+  { id: 'museum', label: 'Museum', icon: 'museum' },
+  { id: 'social', label: 'Friends', icon: 'friends' }
 ];
 
 const AMBIENT_FLAKES = Array.from({ length: 14 }, (_, idx) => ({
@@ -40,6 +43,8 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   const [forceOnboarding, setForceOnboarding] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [alertsCleared, setAlertsCleared] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const meQuery = useQuery({
     queryKey: ['me'],
@@ -49,6 +54,11 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   const statusQuery = useQuery({
     queryKey: ['status'],
     queryFn: () => apiClient.getStatus()
+  });
+
+  const museumQuery = useQuery({
+    queryKey: ['museum'],
+    queryFn: () => apiClient.getMuseum()
   });
 
   if (meQuery.isLoading || !meQuery.data) {
@@ -61,22 +71,28 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
 
   const user = meQuery.data;
   const mood = statusQuery.data?.mood ?? user.mood;
+  const streakDays = statusQuery.data?.streakDays ?? user.streakDays;
+  const levelInfo = computeLevelInfo(user.auraBalance, streakDays);
   const season = getSeasonMeta('auto');
   const intensity = user.slangIntensity as SlangIntensity;
 
-  const alerts = [
-    mood !== 'locked_in'
-      ? lexiconData.notifications[
-          mood === 'mid'
-            ? 'status_drop_mid'
-            : mood === 'cooked'
-              ? 'status_drop_cooked'
-              : 'status_drop_terminally_online'
-        ][intensity]
-      : null,
-    statusQuery.data?.owlVisible ? lexiconData.notifications.late_night_owl[intensity] : null,
-    lexiconData.notifications.emote_poke[intensity]
-  ].filter((v): v is string => Boolean(v));
+  const alerts: Array<{ text: string; tone: 'critical' | 'warning' | 'info' }> = [];
+  if (mood !== 'locked_in') {
+    const line =
+      lexiconData.notifications[
+        mood === 'mid'
+          ? 'status_drop_mid'
+          : mood === 'cooked'
+            ? 'status_drop_cooked'
+            : 'status_drop_terminally_online'
+      ][intensity];
+    alerts.push({ text: line, tone: mood === 'mid' ? 'warning' : 'critical' });
+  }
+  if (statusQuery.data?.owlVisible) {
+    alerts.push({ text: lexiconData.notifications.late_night_owl[intensity], tone: 'critical' });
+  }
+  alerts.push({ text: lexiconData.notifications.emote_poke[intensity], tone: 'info' });
+  const visibleAlerts = alertsCleared ? [] : alerts;
 
   function handleUserUpdated(updated: UserProfile) {
     qc.setQueryData(['me'], updated);
@@ -109,8 +125,8 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
           />
         ))}
 
-      <header className="bg-[#181A3B] text-[#FFF8E7] border-b-2 border-[#161616] sticky top-0 z-40">
-        <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+      <header className="bg-[#181A3B] text-[#FFF8E7] border-b-4 border-[#8C7A6B] sticky top-0 z-40">
+        <div className="px-4 py-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -121,42 +137,82 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
               MENU
             </button>
             <PixelCactusMini mood={mood} />
-            <span className="font-pixel text-base sm:text-lg text-[#F4C430]">SPINELESS</span>
-            <span className="hidden sm:inline-block font-pixel text-[10px] px-2 py-0.5 bg-[#2B2D5E] text-[#6EE7F9] border border-[#161616]">
+            <span className="font-pixel text-sm sm:text-base text-[#F4C430]">SPINELESS</span>
+            <span className="hidden sm:inline-block font-pixel text-[10px] px-2 py-1 bg-[#2B2D5E] text-[#6EE7F9] border-2 border-[#161616]">
               {season.label.toUpperCase()}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 relative">
+          <div className="flex items-center gap-3 relative">
             <button
               type="button"
               onClick={() => {
                 sfx.click();
                 setBellOpen((v) => !v);
               }}
-              className="pixel-btn px-2.5 py-1 bg-[#2B2D5E] text-[#F4C430] text-xs"
+              className="relative p-1.5 bg-[#2B2D5E] border-2 border-[#161616] hover:border-[#F4C430]"
               aria-label="Notifications"
             >
-              ALERTS ({alerts.length})
+              <PixelIcon
+                name="bell"
+                size={20}
+                className={visibleAlerts.length > 0 ? 'bell-ring' : ''}
+              />
+              {visibleAlerts.length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 bg-[#FF4F8B] text-[#FFF8E7] font-pixel text-[9px] flex items-center justify-center border border-[#161616]">
+                  {visibleAlerts.length}
+                </span>
+              )}
             </button>
 
-            <span className="hidden sm:inline-block font-pixel text-xs px-2.5 py-1 bg-[#FAF0D4] text-[#161616] border-2 border-[#161616]">
-              @{user.handle}
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                sfx.click();
+                setProfileOpen(true);
+              }}
+              className="flex items-center gap-2 px-2 py-1 bg-[#2B2D5E] border-2 border-[#8C7A6B] hover:border-[#F4C430]"
+              aria-label="Open Profile"
+            >
+              <PixelCactusMini mood={mood} />
+              <div className="hidden sm:block text-left leading-tight">
+                <div className="font-pixel text-[10px] text-[#FFF8E7]">@{user.handle}</div>
+                <div className="font-pixel text-[9px] text-[#F4C430]">LV.{levelInfo.level}</div>
+              </div>
+            </button>
 
             {bellOpen && (
-              <div className="pixel-panel absolute right-0 top-11 w-72 p-3 space-y-2 z-50 text-[#FFF8E7]">
-                <div className="font-pixel text-xs border-b-2 border-[#8C7A6B] pb-1 text-[#F4C430]">
-                  Cactus Alerts
+              <div className="pixel-panel absolute right-0 top-12 w-72 p-3 space-y-2 z-50 text-[#FFF8E7]">
+                <div className="flex items-center justify-between border-b-2 border-[#8C7A6B] pb-1.5">
+                  <span className="font-pixel text-[11px] text-[#F4C430]">Cactus Alerts</span>
+                  {visibleAlerts.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setAlertsCleared(true)}
+                      className="font-pixel text-[9px] text-[#6EE7F9] hover:underline"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
-                {alerts.map((msg, idx) => (
-                  <div
-                    key={idx}
-                    className="border-l-4 border-[#C8603A] bg-[#181A3B] text-[#FAF0D4] px-2 py-1.5 text-base"
-                  >
-                    {msg}
-                  </div>
-                ))}
+                {visibleAlerts.length === 0 ? (
+                  <div className="text-base text-[#8C7A6B] py-2 text-center">No unread alerts.</div>
+                ) : (
+                  visibleAlerts.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className={`border-l-4 bg-[#181A3B] text-[#FAF0D4] px-2 py-1.5 text-base ${
+                        item.tone === 'critical'
+                          ? 'border-[#FF4F8B]'
+                          : item.tone === 'warning'
+                            ? 'border-[#F4C430]'
+                            : 'border-[#6EE7F9]'
+                      }`}
+                    >
+                      {item.text}
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
@@ -174,9 +230,9 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
         <aside
           className={`${
             drawerOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-          } fixed md:static inset-y-0 left-0 z-40 w-56 bg-[#181A3B] text-[#FFF8E7] border-r-2 border-[#161616] p-3 flex flex-col justify-between transition-transform`}
+          } fixed md:static inset-y-0 left-0 z-40 w-56 bg-[#181A3B] text-[#FFF8E7] border-r-4 border-[#8C7A6B] p-3 flex flex-col justify-between transition-transform`}
         >
-          <nav className="space-y-2 pt-12 md:pt-1" aria-label="Primary">
+          <nav className="space-y-1.5 pt-12 md:pt-1" aria-label="Primary">
             {PRIMARY_TABS.map((item) => {
               const active = tab === item.id;
               return (
@@ -184,14 +240,14 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
                   key={item.id}
                   type="button"
                   onClick={() => selectTab(item.id)}
-                  className={`pixel-btn w-full px-3 py-2 text-left text-xs flex items-center gap-2 ${
+                  className={`w-full px-3 py-2.5 text-left font-pixel text-[11px] flex items-center gap-3 border-4 transition-colors ${
                     active
-                      ? 'bg-[#3E8E41] text-[#FFF8E7]'
-                      : 'bg-[#2B2D5E] text-[#FAF0D4]'
+                      ? 'bg-[#2B2D5E] text-[#6EE7F9] border-[#6EE7F9]'
+                      : 'bg-transparent text-[#FAF0D4] border-transparent hover:bg-[#2B2D5E]/60 hover:border-[#8C7A6B]'
                   }`}
                   data-testid={`nav-${item.id}`}
                 >
-                  <span className="text-[#F4C430]">{item.glyph}</span>
+                  <PixelIcon name={item.icon} size={18} />
                   <span>{item.label}</span>
                 </button>
               );
@@ -202,16 +258,17 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
             <button
               type="button"
               onClick={() => selectTab('settings')}
-              className={`pixel-btn w-full px-3 py-2 text-left text-xs ${
+              className={`w-full px-3 py-2.5 text-left font-pixel text-[11px] flex items-center gap-3 border-4 transition-colors ${
                 tab === 'settings'
-                  ? 'bg-[#3E8E41] text-[#FFF8E7]'
-                  : 'bg-[#2B2D5E] text-[#FAF0D4]'
+                  ? 'bg-[#2B2D5E] text-[#6EE7F9] border-[#6EE7F9]'
+                  : 'bg-transparent text-[#FAF0D4] border-transparent hover:bg-[#2B2D5E]/60 hover:border-[#8C7A6B]'
               }`}
               data-testid="nav-settings"
             >
-              [*] Settings
+              <PixelIcon name="settings" size={18} />
+              <span>Settings</span>
             </button>
-            <div className="font-pixel text-[10px] text-[#6EE7F9] px-1">
+            <div className="font-pixel text-[9px] text-[#6EE7F9] px-2">
               {apiClient.isStaticMode() ? 'BROWSER DEMO' : 'LIVE API SYNC'}
             </div>
           </div>
@@ -234,6 +291,17 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
           )}
         </main>
       </div>
+
+      {profileOpen && (
+        <ProfileModal
+          user={user}
+          mood={mood}
+          streakDays={streakDays}
+          achievements={museumQuery.data?.achievements ?? []}
+          onClose={() => setProfileOpen(false)}
+          onOpenMuseum={() => selectTab('museum')}
+        />
+      )}
     </div>
   );
 }
