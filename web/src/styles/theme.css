@@ -58,6 +58,59 @@
   }
 }
 
+@keyframes pixel-fall {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(290px);
+    opacity: 0;
+  }
+}
+
+@keyframes pixel-rise {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-80px);
+    opacity: 0;
+  }
+}
+
+@keyframes pixel-twinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pixel-fall {
+  animation-name: pixel-fall;
+  animation-timing-function: steps(14, end);
+  animation-iteration-count: infinite;
+}
+
+.pixel-rise {
+  animation-name: pixel-rise;
+  animation-timing-function: steps(8, end);
+  animation-iteration-count: infinite;
+}
+
+.pixel-twinkle {
+  animation: pixel-twinkle 1.2s steps(2, end) infinite;
+}
+
 .sprite-anim-4 {
   animation: sprite-row-4 1s steps(4, end) infinite;
 }
