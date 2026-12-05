@@ -4,12 +4,14 @@ import type { SlangIntensity, UserProfile } from '../api/types';
 import { sfx } from '../lib/sound';
 
 const PRESET_DOMAINS = [
-  'tiktok.com',
   'instagram.com',
   'youtube.com',
-  'reddit.com',
+  'snapchat.com',
+  'sharechat.com',
+  'mojapp.in',
   'x.com',
-  'twitch.tv'
+  'reddit.com',
+  'jiocinema.com'
 ];
 
 interface OnboardingScreenProps {
