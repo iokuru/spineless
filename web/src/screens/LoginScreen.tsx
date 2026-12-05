@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { apiClient } from '../api/client';
 import { PixelStage } from '../components/PixelStage';
+import { getSeasonMeta } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 interface LoginScreenProps {
@@ -46,12 +47,17 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
     }
   }
 
+  const season = getSeasonMeta('auto');
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 dither-bg">
       <div className="pixel-panel max-w-md w-full p-6 space-y-5 text-center">
-        <div>
-          <h1 className="font-pixel text-2xl text-[#F4C430]">SPINELESS</h1>
-          <p className="text-lg text-[#F2D7A0] mt-1">
+        <div className="space-y-1">
+          <span className="inline-block font-pixel text-[9px] px-2 py-0.5 bg-[#181A3B] text-[#6EE7F9] border border-[#161616]">
+            {season.label.toUpperCase()} EDITION
+          </span>
+          <h1 className="font-pixel text-2xl text-[#F4C430] pt-1">SPINELESS</h1>
+          <p className="text-lg text-[#F2D7A0]">
             A pixel cactus reacting to every meter you scroll.
           </p>
         </div>
@@ -63,6 +69,18 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           equippedCosmetic="santa_hat"
           scale={4}
         />
+
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6BC25F]">
+            WEB APP
+          </div>
+          <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6EE7F9]">
+            CHROME EXT
+          </div>
+          <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#F4C430]">
+            ANDROID
+          </div>
+        </div>
 
         <div className="space-y-3 pt-2">
           <button

@@ -20,12 +20,33 @@ interface OnboardingScreenProps {
   onComplete: (updated: UserProfile) => void;
 }
 
+const RANDOM_NAMES = [
+  'Desert Cactus',
+  'Chai & Reels',
+  'Prickly Monk',
+  'Focus Bloom',
+  'Midnight Spine',
+  'Metro Scroller'
+];
+
 export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [domains, setDomains] = useState<string[]>(user.doomDomains);
   const [budget, setBudget] = useState<number>(user.dailyBudgetMinutes);
   const [intensity, setIntensity] = useState<SlangIntensity>(user.slangIntensity);
+  const [previewCosmetic, setPreviewCosmetic] = useState<string | null | undefined>(
+    user.equippedCosmetic
+  );
   const [saving, setSaving] = useState(false);
+
+  function randomizeIdentity() {
+    sfx.click();
+    const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)] ?? 'Desert Cactus';
+    const gear = ['santa_hat', 'cowboy_hat', 'flower_crown', 'earbuds'];
+    const nextGear = gear[Math.floor(Math.random() * gear.length)] ?? 'santa_hat';
+    setDisplayName(pick);
+    setPreviewCosmetic(nextGear);
+  }
 
   function toggleDomain(domain: string) {
     sfx.click();
@@ -51,6 +72,8 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
     }
   }
 
+  const filledSegments = Math.max(1, Math.min(12, Math.round(budget / 20)));
+
   return (
     <div className="pixel-panel p-6 max-w-xl mx-auto space-y-5">
       <div className="text-center space-y-1">
@@ -60,20 +83,35 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
         </p>
       </div>
 
-      <div className="pixel-subpanel p-3 text-center">
+      <div className="pixel-subpanel p-3 text-center space-y-2 border-[#6EE7F9]">
         <PixelStage
           mood="locked_in"
           timeOfDay="night"
           owlVisible={false}
-          equippedCosmetic={user.equippedCosmetic}
+          equippedCosmetic={previewCosmetic}
           scale={4}
         />
+        <div className="flex items-center justify-center gap-3">
+          <span className="font-pixel text-[10px] text-[#6EE7F9]">@{user.handle}</span>
+          <button
+            type="button"
+            onClick={randomizeIdentity}
+            className="pixel-btn px-2.5 py-1 bg-[#2B2D5E] text-[#F4C430] text-[10px]"
+          >
+            Randomize Look
+          </button>
+        </div>
       </div>
 
       <div>
-        <label className="font-pixel text-xs text-[#F4C430] block mb-1" htmlFor="onboard-name">
-          Display Name
-        </label>
+        <div className="flex items-center justify-between mb-1">
+          <label className="font-pixel text-xs text-[#F4C430]" htmlFor="onboard-name">
+            Display Name
+          </label>
+          <span className="font-pixel text-[10px] text-[#6BC25F]">
+            {displayName.trim().length >= 2 ? 'Ready' : 'Min 2 chars'}
+          </span>
+        </div>
         <input
           id="onboard-name"
           type="text"
@@ -104,8 +142,8 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
         </div>
       </div>
 
-      <div>
-        <label className="font-pixel text-xs text-[#F4C430] block mb-1" htmlFor="onboard-budget">
+      <div className="space-y-2">
+        <label className="font-pixel text-xs text-[#F4C430] block" htmlFor="onboard-budget">
           Daily Doom Budget: {budget} min
         </label>
         <input
@@ -118,6 +156,16 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
           onChange={(e) => setBudget(Number(e.target.value))}
           className="w-full accent-[#6BC25F]"
         />
+        <div className="grid grid-cols-12 gap-1" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, idx) => (
+            <div
+              key={idx}
+              className={`h-2.5 border border-[#161616] ${
+                idx < filledSegments ? 'bg-[#6BC25F]' : 'bg-[#181A3B]'
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
       <div>
