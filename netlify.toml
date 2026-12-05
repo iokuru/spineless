@@ -1,0 +1,12 @@
+[build]
+  command = "cd web && npm ci && npm run codegen && npm run build"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_STATIC_DEMO = "true"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
