@@ -8,8 +8,8 @@
   }
 
   body {
-    background-color: var(--color-palette-sand);
-    color: var(--color-palette-ink);
+    background-color: var(--color-palette-dusk-deep);
+    color: var(--color-palette-cream);
     font-family: var(--font-body);
     font-size: 20px;
     line-height: 1.3;
@@ -53,14 +53,27 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-palette-terracotta);
+  background: var(--color-palette-stone);
   border: 2px solid var(--color-palette-ink);
 }
 
 .pixel-panel {
-  background-color: var(--color-palette-cream);
-  border: 2px solid var(--color-palette-ink);
+  background-color: var(--color-palette-dusk);
+  color: var(--color-palette-cream);
+  border: 2px solid var(--color-palette-stone);
   box-shadow: 4px 4px 0 var(--color-palette-ink);
+}
+
+.pixel-subpanel {
+  background-color: var(--color-palette-dusk-deep);
+  color: var(--color-palette-cream);
+  border: 2px solid var(--color-palette-ink);
+}
+
+.pixel-input {
+  background-color: var(--color-palette-dusk-deep);
+  color: var(--color-palette-cream);
+  border: 2px solid var(--color-palette-stone);
 }
 
 .pixel-btn {
@@ -188,17 +201,19 @@
 }
 
 .dither-bg {
+  background-color: var(--color-palette-dusk-deep);
   background-image:
-    linear-gradient(45deg, rgba(22, 22, 22, 0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(22, 22, 22, 0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(22, 22, 22, 0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(22, 22, 22, 0.08) 75%);
+    linear-gradient(45deg, rgba(43, 45, 94, 0.42) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(43, 45, 94, 0.42) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(43, 45, 94, 0.42) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(43, 45, 94, 0.42) 75%);
   background-size: 8px 8px;
   background-position: 0 0, 0 4px, 4px -4px, -4px 0;
 }
 
 .receipt-paper {
   background-color: var(--color-palette-cream);
+  color: var(--color-palette-ink);
   border-left: 2px solid var(--color-palette-ink);
   border-right: 2px solid var(--color-palette-ink);
   position: relative;

@@ -145,14 +145,14 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
             </span>
 
             {bellOpen && (
-              <div className="pixel-panel absolute right-0 top-11 w-72 p-3 space-y-2 z-50 text-[#161616]">
-                <div className="font-pixel text-xs border-b-2 border-[#161616] pb-1">
+              <div className="pixel-panel absolute right-0 top-11 w-72 p-3 space-y-2 z-50 text-[#FFF8E7]">
+                <div className="font-pixel text-xs border-b-2 border-[#8C7A6B] pb-1 text-[#F4C430]">
                   Cactus Alerts
                 </div>
                 {alerts.map((msg, idx) => (
                   <div
                     key={idx}
-                    className="border-l-4 border-[#C8603A] bg-[#FAF0D4] px-2 py-1.5 text-base"
+                    className="border-l-4 border-[#C8603A] bg-[#181A3B] text-[#FAF0D4] px-2 py-1.5 text-base"
                   >
                     {msg}
                   </div>
