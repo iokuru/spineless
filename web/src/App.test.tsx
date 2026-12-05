@@ -2,11 +2,18 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { apiClient } from './api/client';
+import { detectSeason } from './lib/seasons';
 
 describe('Spineless web app', () => {
   beforeEach(() => {
     localStorage.clear();
     apiClient.logout();
+  });
+
+  it('detects seasons accurately across the calendar', () => {
+    expect(detectSeason(new Date('2026-12-06T10:00:00Z'))).toBe('winter');
+    expect(detectSeason(new Date('2026-08-15T10:00:00Z'))).toBe('monsoon');
+    expect(detectSeason(new Date('2026-10-28T10:00:00Z'))).toBe('festive');
   });
 
   it('logs into demo mode and updates cactus mood when logging doom minutes', async () => {
