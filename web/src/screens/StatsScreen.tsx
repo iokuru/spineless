@@ -18,30 +18,30 @@ export function StatsScreen() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="pixel-panel p-3">
-          <div className="font-pixel text-[11px] text-[#8C7A6B]">7-Day Doom</div>
-          <div className="font-pixel text-xl">{stats.totalDoomMinutes}m</div>
+          <div className="font-pixel text-[11px] text-[#F4C430]">7-Day Doom</div>
+          <div className="font-pixel text-xl text-[#FFF8E7]">{stats.totalDoomMinutes}m</div>
         </div>
         <div className="pixel-panel p-3">
-          <div className="font-pixel text-[11px] text-[#8C7A6B]">Total Scrolled</div>
-          <div className="font-pixel text-xl">{stats.totalScrollMeters.toFixed(1)}m</div>
+          <div className="font-pixel text-[11px] text-[#F4C430]">Total Scrolled</div>
+          <div className="font-pixel text-xl text-[#6EE7F9]">{stats.totalScrollMeters.toFixed(1)}m</div>
         </div>
         <div className="pixel-panel p-3">
-          <div className="font-pixel text-[11px] text-[#8C7A6B]">Daily Avg</div>
-          <div className="font-pixel text-xl">{stats.averageDoomMinutes}m</div>
+          <div className="font-pixel text-[11px] text-[#F4C430]">Daily Avg</div>
+          <div className="font-pixel text-xl text-[#FFF8E7]">{stats.averageDoomMinutes}m</div>
         </div>
       </div>
 
       <div className="pixel-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-pixel text-xs uppercase">Seven Day Doom Chart</h3>
-          <span className="text-sm text-[#8C7A6B]">Budget: {budget}m</span>
+          <h3 className="font-pixel text-xs uppercase text-[#F4C430]">Seven Day Doom Chart</h3>
+          <span className="text-sm text-[#6EE7F9]">Budget: {budget}m</span>
         </div>
-        <div className="relative h-48 border-2 border-[#161616] bg-[#FAF0D4] p-3 flex items-end gap-2">
+        <div className="pixel-subpanel relative h-48 p-3 flex items-end gap-2">
           {stats.days.map((day) => {
             const pct = Math.max(6, Math.round((day.doomMinutes / maxMin) * 100));
             const color =
               day.mood === 'locked_in'
-                ? '#3E8E41'
+                ? '#6BC25F'
                 : day.mood === 'mid'
                   ? '#F4C430'
                   : day.mood === 'cooked'
@@ -49,12 +49,12 @@ export function StatsScreen() {
                     : '#FF4F8B';
             return (
               <div key={day.date} className="flex-1 flex flex-col items-center h-full justify-end">
-                <span className="text-xs mb-1">{day.doomMinutes}m</span>
+                <span className="text-xs mb-1 text-[#F2D7A0]">{day.doomMinutes}m</span>
                 <div
                   className="w-full border-2 border-[#161616]"
                   style={{ height: `${pct}%`, backgroundColor: color }}
                 />
-                <span className="text-xs mt-1">{day.date.slice(5)}</span>
+                <span className="text-xs mt-1 text-[#FFF8E7]">{day.date.slice(5)}</span>
               </div>
             );
           })}
@@ -63,14 +63,14 @@ export function StatsScreen() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="pixel-panel p-4 space-y-2">
-          <h3 className="font-pixel text-xs uppercase">Top Offenders</h3>
+          <h3 className="font-pixel text-xs uppercase text-[#F4C430]">Top Offenders</h3>
           {stats.topApps.map((app) => (
             <div
               key={app.appOrDomain}
-              className="flex items-center justify-between border-b-2 border-[#D9B675] py-1.5"
+              className="flex items-center justify-between border-b border-[#8C7A6B] py-1.5"
             >
               <span>{app.appOrDomain}</span>
-              <span className="font-pixel text-xs">
+              <span className="font-pixel text-xs text-[#6EE7F9]">
                 {app.minutes}m / {app.scrollMeters.toFixed(0)}M
               </span>
             </div>
@@ -78,16 +78,16 @@ export function StatsScreen() {
         </div>
 
         <div className="pixel-panel p-4 space-y-2">
-          <h3 className="font-pixel text-xs uppercase">Aura Ledger</h3>
+          <h3 className="font-pixel text-xs uppercase text-[#F4C430]">Aura Ledger</h3>
           {ledgerQuery.data?.entries.slice(0, 6).map((entry) => (
             <div
               key={entry.id}
-              className="flex items-center justify-between border-b-2 border-[#D9B675] py-1.5"
+              className="flex items-center justify-between border-b border-[#8C7A6B] py-1.5"
             >
               <span className="text-base">{entry.reason.replace(/_/g, ' ')}</span>
               <span
                 className={`font-pixel text-xs ${
-                  entry.delta >= 0 ? 'text-[#3E8E41]' : 'text-[#FF4F8B]'
+                  entry.delta >= 0 ? 'text-[#6BC25F]' : 'text-[#FF4F8B]'
                 }`}
               >
                 {entry.delta >= 0 ? `+${entry.delta}` : entry.delta} ({entry.balanceAfter})

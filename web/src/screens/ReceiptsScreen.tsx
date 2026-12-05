@@ -25,8 +25,8 @@ export function ReceiptsScreen() {
     <div className="space-y-4">
       <div className="pixel-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-pixel text-base">Weekly Receipts</h2>
-          <p className="text-base text-[#8C7A6B]">
+          <h2 className="font-pixel text-base text-[#F4C430]">Weekly Receipts</h2>
+          <p className="text-base text-[#F2D7A0]">
             Thermal audit of your weekly screen time waste.
           </p>
         </div>
