@@ -99,6 +99,40 @@ paths:
       responses:
         "204":
           description: Logged out
+  /v1/auth/pair:
+    post:
+      operationId: createPairCode
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Short-lived cross-device pairing code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairCodeResponse"
+  /v1/auth/pair/claim:
+    post:
+      operationId: claimPairCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimPairRequest"
+      responses:
+        "200":
+          description: Paired session for the same account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid or expired pairing code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /v1/me:
     get:
       operationId: getMe
@@ -481,6 +515,25 @@ components:
       required: [refreshToken]
       properties:
         refreshToken:
+          type: string
+    PairCodeResponse:
+      type: object
+      required: [code, expiresAt]
+      properties:
+        code:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    ClaimPairRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+        deviceName:
+          type: string
+        platform:
           type: string
     AuthResponse:
       type: object

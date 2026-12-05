@@ -231,6 +231,13 @@ type ChatMessage struct {
 // ChatMessageRole defines model for ChatMessage.Role.
 type ChatMessageRole string
 
+// ClaimPairRequest defines model for ClaimPairRequest.
+type ClaimPairRequest struct {
+	Code       string  `json:"code"`
+	DeviceName *string `json:"deviceName,omitempty"`
+	Platform   *string `json:"platform,omitempty"`
+}
+
 // CosmeticItem defines model for CosmeticItem.
 type CosmeticItem struct {
 	Equipped bool   `json:"equipped"`
@@ -361,6 +368,12 @@ type Mood string
 type MuseumResponse struct {
 	Achievements []AchievementItem `json:"achievements"`
 	Cosmetics    []CosmeticItem    `json:"cosmetics"`
+}
+
+// PairCodeResponse defines model for PairCodeResponse.
+type PairCodeResponse struct {
+	Code      string    `json:"code"`
+	ExpiresAt time.Time `json:"expiresAt"`
 }
 
 // ParsedAppDuration defines model for ParsedAppDuration.
@@ -525,6 +538,9 @@ type AuthGoogleJSONRequestBody = GoogleAuthRequest
 // AuthLogoutJSONRequestBody defines body for AuthLogout for application/json ContentType.
 type AuthLogoutJSONRequestBody = RefreshRequest
 
+// ClaimPairCodeJSONRequestBody defines body for ClaimPairCode for application/json ContentType.
+type ClaimPairCodeJSONRequestBody = ClaimPairRequest
+
 // AuthRefreshJSONRequestBody defines body for AuthRefresh for application/json ContentType.
 type AuthRefreshJSONRequestBody = RefreshRequest
 
@@ -569,6 +585,12 @@ type ServerInterface interface {
 
 	// (POST /v1/auth/logout)
 	AuthLogout(w http.ResponseWriter, r *http.Request)
+
+	// (POST /v1/auth/pair)
+	CreatePairCode(w http.ResponseWriter, r *http.Request)
+
+	// (POST /v1/auth/pair/claim)
+	ClaimPairCode(w http.ResponseWriter, r *http.Request)
 
 	// (POST /v1/auth/refresh)
 	AuthRefresh(w http.ResponseWriter, r *http.Request)
@@ -662,6 +684,16 @@ func (_ Unimplemented) AuthGoogle(w http.ResponseWriter, r *http.Request) {
 
 // (POST /v1/auth/logout)
 func (_ Unimplemented) AuthLogout(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /v1/auth/pair)
+func (_ Unimplemented) CreatePairCode(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// (POST /v1/auth/pair/claim)
+func (_ Unimplemented) ClaimPairCode(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -864,6 +896,34 @@ func (siw *ServerInterfaceWrapper) AuthLogout(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.AuthLogout(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreatePairCode operation middleware
+func (siw *ServerInterfaceWrapper) CreatePairCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreatePairCode(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ClaimPairCode operation middleware
+func (siw *ServerInterfaceWrapper) ClaimPairCode(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ClaimPairCode(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1355,6 +1415,12 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 	})
 	r.Group(func(r chi.Router) {
 		r.Post(options.BaseURL+"/v1/auth/logout", wrapper.AuthLogout)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/auth/pair", wrapper.CreatePairCode)
+	})
+	r.Group(func(r chi.Router) {
+		r.Post(options.BaseURL+"/v1/auth/pair/claim", wrapper.ClaimPairCode)
 	})
 	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/v1/me", wrapper.GetMe)
