@@ -48,6 +48,7 @@ class HomeScreenUiTest {
                     actions =
                         SpinelessActions(
                             onDemoLogin = { clicked = true },
+                            onClaimPairCode = {},
                             onSyncNow = {},
                             onQueueSampleSession = {},
                             onUpdateApiUrl = {},
