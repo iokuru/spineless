@@ -211,7 +211,7 @@ export function PixelWorld({
                 aria-label={stand.item.name}
               >
                 {stand.kind === 'cosmetic' ? (
-                  <PixelCosmeticIcon cosmeticId={stand.item.id} />
+                  <PixelCosmeticIcon cosmeticId={stand.item.id} scale={1} />
                 ) : unlocked ? (
                   <PixelIcon name="crown" size={20} />
                 ) : (
@@ -222,8 +222,8 @@ export function PixelWorld({
           })}
 
           <div
-            style={{ left: `${pos.x - 22}px`, top: `${pos.y - 22}px` }}
-            className={`absolute z-20 transition-all duration-100 pointer-events-none ${
+            style={{ left: `${pos.x - 18}px`, top: `${pos.y - 18}px` }}
+            className={`absolute z-20 flex flex-col items-center transition-all duration-100 pointer-events-none ${
               moving ? 'pixel-bounce' : ''
             }`}
           >

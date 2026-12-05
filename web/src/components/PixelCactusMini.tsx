@@ -33,19 +33,26 @@ export function PixelCactusMini({ mood }: { mood: Mood }) {
   );
 }
 
-export function PixelCosmeticIcon({ cosmeticId }: { cosmeticId: string }) {
+export function PixelCosmeticIcon({
+  cosmeticId,
+  scale = 2
+}: {
+  cosmeticId: string;
+  scale?: number;
+}) {
   const col = ACCESSORY_COL[cosmeticId] ?? 0;
+  const size = 32 * scale;
   return (
     <div
       aria-hidden="true"
       className="pixel-sprite mx-auto border-2 border-[#8C7A6B] bg-[#181A3B]"
       style={{
-        width: '64px',
-        height: '64px',
+        width: `${size}px`,
+        height: `${size}px`,
         backgroundImage: 'url(/sprites/accessories.png)',
         backgroundRepeat: 'no-repeat',
-        backgroundSize: `${160 * 2}px ${32 * 2}px`,
-        backgroundPosition: `-${col * 64}px 0px`
+        backgroundSize: `${160 * scale}px ${size}px`,
+        backgroundPosition: `-${col * size}px 0px`
       }}
     />
   );
