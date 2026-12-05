@@ -103,6 +103,8 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
     sfx.click();
     setTab(next);
     setDrawerOpen(false);
+    setBellOpen(false);
+    document.documentElement.scrollTop = 0;
   }
 
   if (!user.onboardingComplete || forceOnboarding) {
@@ -169,6 +171,7 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
               type="button"
               onClick={() => {
                 sfx.click();
+                setBellOpen(false);
                 setProfileOpen(true);
               }}
               className="flex items-center gap-2 px-2 py-1 bg-[#2B2D5E] border-2 border-[#8C7A6B] hover:border-[#F4C430]"
@@ -230,7 +233,7 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
         <aside
           className={`${
             drawerOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
-          } fixed md:static inset-y-0 left-0 z-40 w-56 bg-[#181A3B] text-[#FFF8E7] border-r-4 border-[#8C7A6B] p-3 flex flex-col justify-between transition-transform`}
+          } fixed md:sticky md:top-[58px] md:h-[calc(100vh-58px)] inset-y-0 left-0 z-40 w-56 bg-[#181A3B] text-[#FFF8E7] border-r-4 border-[#8C7A6B] p-3 flex flex-col justify-between transition-transform`}
         >
           <nav className="space-y-1.5 pt-12 md:pt-1" aria-label="Primary">
             {PRIMARY_TABS.map((item) => {
