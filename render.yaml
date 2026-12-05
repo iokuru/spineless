@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: spineless-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spineless-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: spineless-redis
+          property: connectionString
+
+  - type: redis
+    name: spineless-redis
+    ipAllowList: []
+
+databases:
+  - name: spineless-db
+    databaseName: spineless
+    user: spineless
