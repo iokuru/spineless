@@ -2,7 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import type { ChatMessage } from '../api/types';
+import { PixelCactusMini } from '../components/PixelCactusMini';
 import { sfx } from '../lib/sound';
+
+const QUICK_PROMPTS = [
+  'Am I cooked today?',
+  'Roast my scroll distance',
+  'How do I recover aura?'
+];
 
 export function ChatScreen() {
   const qc = useQueryClient();
@@ -10,11 +17,25 @@ export function ChatScreen() {
   const [streamingText, setStreamingText] = useState<string | null>(null);
   const [plainOpenIds, setPlainOpenIds] = useState<Record<string, boolean>>({});
   const [explainedMap, setExplainedMap] = useState<Record<string, string>>({});
+  const [voiceOn, setVoiceOn] = useState(false);
+
+  const statusQuery = useQuery({
+    queryKey: ['status'],
+    queryFn: () => apiClient.getStatus()
+  });
 
   const historyQuery = useQuery({
     queryKey: ['chat'],
     queryFn: () => apiClient.listChat()
   });
+
+  function speakText(text: string) {
+    if (!voiceOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = 1.05;
+    window.speechSynthesis.speak(utt);
+  }
 
   const sendMutation = useMutation({
     mutationFn: async (text: string) => {
@@ -23,8 +44,9 @@ export function ChatScreen() {
         setStreamingText((prev) => (prev ?? '') + chunk);
       });
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       setStreamingText(null);
+      speakText(saved.content);
       void qc.invalidateQueries({ queryKey: ['chat'] });
     },
     onError: () => {
@@ -49,25 +71,53 @@ export function ChatScreen() {
     setPlainOpenIds((prev) => ({ ...prev, [msg.id]: true }));
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const trimmed = input.trim();
+  function sendText(text: string) {
+    const trimmed = text.trim();
     if (!trimmed || sendMutation.isPending) return;
     sfx.click();
     setInput('');
     sendMutation.mutate(trimmed);
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    sendText(input);
+  }
+
   const messages = historyQuery.data?.messages ?? [];
+  const mood = statusQuery.data?.mood ?? 'locked_in';
+  const moodLabel = statusQuery.data?.label ?? 'Locked In';
 
   return (
-    <div className="pixel-panel p-4 flex flex-col h-[540px]">
-      <div className="border-b-2 border-[#161616] pb-2 mb-3 flex items-center justify-between">
-        <h2 className="font-pixel text-base">Cactus Chat</h2>
-        <span className="text-sm text-[#8C7A6B]">Reads live screen time stats</span>
+    <div className="pixel-panel overflow-hidden flex flex-col h-[600px]">
+      <div className="bg-[#181A3B] text-[#FFF8E7] border-b-2 border-[#161616] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <PixelCactusMini mood={mood} />
+          <div>
+            <div className="font-pixel text-sm text-[#F4C430]">CACTUS CHAT</div>
+            <div className="text-sm text-[#6EE7F9]">
+              Status: {moodLabel} | {statusQuery.data?.doomMinutesToday ?? 0}m scrolled today
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            sfx.click();
+            setVoiceOn((v) => !v);
+          }}
+          className={`pixel-btn px-3 py-1 text-xs ${
+            voiceOn ? 'bg-[#6EE7F9] text-[#161616]' : 'bg-[#2B2D5E] text-[#FFF8E7]'
+          }`}
+        >
+          {voiceOn ? 'Voice On' : 'Voice Off'}
+        </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto space-y-3 pr-1" data-testid="chat-thread">
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#181A3B]"
+        data-testid="chat-thread"
+      >
         {messages.map((msg) => {
           const isCactus = msg.role === 'cactus';
           const showPlain = Boolean(plainOpenIds[msg.id]);
@@ -80,7 +130,7 @@ export function ChatScreen() {
             >
               <div
                 className={`max-w-[82%] p-3 border-2 border-[#161616] ${
-                  isCactus ? 'bg-[#FAF0D4]' : 'bg-[#3E8E41] text-[#FFF8E7]'
+                  isCactus ? 'bg-[#FAF0D4] text-[#161616]' : 'bg-[#6EE7F9] text-[#161616]'
                 }`}
               >
                 <div className="font-pixel text-[10px] mb-1 uppercase opacity-75">
@@ -112,7 +162,7 @@ export function ChatScreen() {
 
         {streamingText !== null && (
           <div className="flex flex-col items-start">
-            <div className="max-w-[82%] p-3 border-2 border-[#161616] bg-[#FAF0D4]">
+            <div className="max-w-[82%] p-3 border-2 border-[#161616] bg-[#FAF0D4] text-[#161616]">
               <div className="font-pixel text-[10px] mb-1 uppercase opacity-75">Cactus</div>
               <p className="text-xl leading-snug" data-testid="streaming-bubble">
                 {streamingText || '...'}
@@ -122,19 +172,34 @@ export function ChatScreen() {
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-3 pt-3 border-t-2 border-[#161616] flex gap-2">
+      <div className="bg-[#2B2D5E] border-t-2 border-[#161616] px-3 pt-2 flex flex-wrap gap-1.5">
+        {QUICK_PROMPTS.map((q) => (
+          <button
+            key={q}
+            type="button"
+            disabled={sendMutation.isPending}
+            onClick={() => sendText(q)}
+            className="pixel-btn px-2 py-0.5 text-[11px] bg-[#FAF0D4] text-[#161616]"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="bg-[#2B2D5E] p-3 flex gap-2">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask the cactus if you are cooked..."
-          className="flex-1 border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-xl"
+          maxLength={1000}
+          className="flex-1 border-2 border-[#161616] bg-[#181A3B] text-[#FFF8E7] placeholder-[#8C7A6B] px-3 py-1.5 text-xl"
           data-testid="chat-input"
         />
         <button
           type="submit"
-          disabled={sendMutation.isPending}
-          className="pixel-btn px-4 py-1.5 bg-[#2B2D5E] text-[#6EE7F9]"
+          disabled={sendMutation.isPending || !input.trim()}
+          className="pixel-btn px-4 py-1.5 bg-[#3E8E41] text-[#FFF8E7]"
           data-testid="chat-send-btn"
         >
           Send

@@ -4,7 +4,6 @@ import { apiClient } from '../api/client';
 import { AuraBar } from '../components/AuraBar';
 import { PixelStage } from '../components/PixelStage';
 import { ScrollOdometer } from '../components/ScrollOdometer';
-import { getSeasonMeta, type SeasonId } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 const MOOD_COLORS = {
@@ -30,7 +29,6 @@ export function HomeScreen() {
   const [explainPlain, setExplainPlain] = useState(false);
   const [logDomain, setLogDomain] = useState('instagram.com');
   const [logMinutes, setLogMinutes] = useState(30);
-  const [seasonOverride, setSeasonOverride] = useState<SeasonId | 'auto'>('auto');
   const [notice, setNotice] = useState<string | null>(null);
 
   const statusQuery = useQuery({
@@ -95,7 +93,6 @@ export function HomeScreen() {
   }
 
   const snap = statusQuery.data;
-  const activeSeason = getSeasonMeta(seasonOverride);
 
   return (
     <div className="space-y-4">
@@ -111,23 +108,6 @@ export function HomeScreen() {
             <span className="font-pixel text-xs px-2 py-1 bg-[#FAF0D4] border-2 border-[#161616]">
               Streak: {snap.streakDays}d
             </span>
-            <select
-              aria-label="Season theme"
-              value={seasonOverride}
-              onChange={(e) => {
-                sfx.click();
-                setSeasonOverride(e.target.value as SeasonId | 'auto');
-              }}
-              className="font-pixel text-[11px] px-2 py-1 bg-[#2B2D5E] text-[#6EE7F9] border-2 border-[#161616]"
-              data-testid="season-select"
-            >
-              <option value="auto">Auto ({activeSeason.label})</option>
-              <option value="winter">Winter Snow</option>
-              <option value="spring">Spring Bloom</option>
-              <option value="summer">Summer Heat</option>
-              <option value="monsoon">Monsoon Rain</option>
-              <option value="festive">Festive Lights</option>
-            </select>
           </div>
           <span className="font-pixel text-xs text-[#8C7A6B]">
             Today: {snap.doomMinutesToday}m / {snap.dailyBudgetMinutes}m
@@ -139,7 +119,6 @@ export function HomeScreen() {
           timeOfDay={snap.timeOfDay}
           owlVisible={snap.owlVisible}
           equippedCosmetic={snap.equippedCosmetic}
-          seasonOverride={seasonOverride}
         />
 
         <div className="bg-[#FAF0D4] border-2 border-[#161616] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
