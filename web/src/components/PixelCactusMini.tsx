@@ -20,7 +20,7 @@ export function PixelCactusMini({ mood }: { mood: Mood }) {
   return (
     <div
       aria-hidden="true"
-      className="pixel-sprite shrink-0 border border-[#161616] bg-[#FAF0D4]"
+      className="pixel-sprite shrink-0 border-2 border-[#8C7A6B] bg-[#181A3B]"
       style={{
         width: '32px',
         height: '32px',
@@ -38,7 +38,7 @@ export function PixelCosmeticIcon({ cosmeticId }: { cosmeticId: string }) {
   return (
     <div
       aria-hidden="true"
-      className="pixel-sprite mx-auto border border-[#161616] bg-[#FFF8E7]"
+      className="pixel-sprite mx-auto border-2 border-[#8C7A6B] bg-[#181A3B]"
       style={{
         width: '64px',
         height: '64px',
