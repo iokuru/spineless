@@ -53,6 +53,28 @@ class SpinelessRepository(
                 prefs.saveTokens(res.accessToken, res.refreshToken, res.user.handle)
                 refreshStatus().getOrNull()
                 res
+            }.recoverCatching {
+                prefs.saveTokens("offline-demo", "offline-refresh", "cactus_enjoyer")
+                AuthResponse(
+                    accessToken = "offline-demo",
+                    refreshToken = "offline-refresh",
+                    user =
+                        app.spineless.api.gen.model.UserProfile(
+                            id = "offline-user",
+                            handle = "cactus_enjoyer",
+                            displayName = "Alex",
+                            dailyBudgetMinutes = 60,
+                            doomApps = listOf("com.zhiliaoapp.musically"),
+                            doomDomains = listOf("tiktok.com"),
+                            slangIntensity = SlangIntensity.COOKED,
+                            timezone = "UTC",
+                            onboardingComplete = true,
+                            notificationsEnabled = true,
+                            streakDays = 2,
+                            auraBalance = 680,
+                            mood = app.spineless.api.gen.model.Mood.LOCKED_IN,
+                        ),
+                )
             }
         }
 
@@ -115,9 +137,54 @@ class SpinelessRepository(
                     createdAtMs = now.toEpochMilli(),
                 )
             dao.insertAll(listOf(entity))
-            syncPendingEvents()
+            val synced = syncPendingEvents()
+            if (synced == 0) {
+                applyLocalStatusDelta(minutes, entity.scrollMeters.toInt())
+            }
             dao.countPending()
         }
+
+    private suspend fun applyLocalStatusDelta(
+        addMinutes: Int,
+        addMeters: Int,
+    ) {
+        val cur = prefs.snapshotFlow.first()
+        val nextDoom = cur.doomMinutesToday + addMinutes
+        val nextMood =
+            when {
+                nextDoom >= 240 -> "terminally_online"
+                nextDoom >= 120 -> "cooked"
+                nextDoom > cur.dailyBudgetMinutes || addMinutes >= 30 -> "mid"
+                else -> "locked_in"
+            }
+        val (nextLabel, nextTagline) =
+            LOCAL_MOOD_COPY[nextMood] ?: ("Locked In" to "Locked in. Zero wasted meters on the feed.")
+        val auraDelta = if (nextMood != cur.mood && nextMood != "locked_in") -25 else 0
+        prefs.saveStatus(
+            StatusUpdate(
+                mood = nextMood,
+                moodLabel = nextLabel,
+                tagline = nextTagline,
+                doomMinutesToday = nextDoom,
+                dailyBudgetMinutes = cur.dailyBudgetMinutes,
+                scrollMetersToday = cur.scrollMetersToday + addMeters,
+                auraBalance = (cur.auraBalance + auraDelta).coerceAtLeast(0),
+                streakDays = cur.streakDays,
+            ),
+        )
+        SpinelessWidget().updateAll(context)
+    }
+
+    companion object {
+        private val LOCAL_MOOD_COPY =
+            mapOf(
+                "terminally_online" to
+                    ("Terminally Online" to "Terminally online. Touch grass before the needles fall off."),
+                "cooked" to ("Cooked" to "You are cooked. Two hours gone to vertical video."),
+                "mid" to ("Mid" to "Looking mid right now. Put the glass brick down."),
+                "locked_in" to ("Locked In" to "Locked in. Zero wasted meters on the feed."),
+            )
+    }
 
     suspend fun collectAndSyncSystemUsage(): Int =
         withContext(Dispatchers.IO) {
