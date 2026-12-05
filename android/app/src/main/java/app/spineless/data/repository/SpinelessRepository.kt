@@ -5,6 +5,7 @@ import androidx.glance.appwidget.updateAll
 import app.spineless.api.gen.api.DefaultApi
 import app.spineless.api.gen.infrastructure.ApiClient
 import app.spineless.api.gen.model.AuthResponse
+import app.spineless.api.gen.model.ClaimPairRequest
 import app.spineless.api.gen.model.EmoteKind
 import app.spineless.api.gen.model.ExplainChatRequest
 import app.spineless.api.gen.model.IngestUsageRequest
@@ -75,6 +76,23 @@ class SpinelessRepository(
                             mood = app.spineless.api.gen.model.Mood.LOCKED_IN,
                         ),
                 )
+            }
+        }
+
+    suspend fun claimPairCode(code: String): Result<AuthResponse> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val res =
+                    api().claimPairCode(
+                        ClaimPairRequest(
+                            code = code.trim().uppercase(),
+                            deviceName = android.os.Build.MODEL,
+                            platform = "android",
+                        ),
+                    )
+                prefs.saveTokens(res.accessToken, res.refreshToken, res.user.handle)
+                refreshStatus().getOrNull()
+                res
             }
         }
 
@@ -192,9 +210,13 @@ class SpinelessRepository(
             val sinceMs = nowMs - 3600_000L
             val defaults =
                 setOf(
-                    "com.zhiliaoapp.musically",
                     "com.instagram.android",
                     "com.google.android.youtube",
+                    "com.snapchat.android",
+                    "in.mohalla.sharechat",
+                    "in.mohalla.video",
+                    "com.eterno.shortvideos",
+                    "com.twitter.android",
                     "com.reddit.frontpage",
                 )
             val collected = collector.collectSince(sinceMs, nowMs, defaults)
