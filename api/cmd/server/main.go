@@ -88,12 +88,13 @@ func buildRouter(h *api.Handler, tokens *auth.TokenManager, corsOrigin string) h
 
 	authMw := auth.RequireAuth(tokens)
 	publicRoutes := map[string]bool{
-		"/healthz":         true,
-		"/v1/lexicon":      true,
-		"/v1/auth/demo":    true,
-		"/v1/auth/google":  true,
-		"/v1/auth/refresh": true,
-		"/v1/auth/logout":  true,
+		"/healthz":            true,
+		"/v1/lexicon":         true,
+		"/v1/auth/demo":       true,
+		"/v1/auth/google":     true,
+		"/v1/auth/refresh":    true,
+		"/v1/auth/logout":     true,
+		"/v1/auth/pair/claim": true,
 	}
 
 	r.Use(func(next http.Handler) http.Handler {

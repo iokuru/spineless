@@ -101,10 +101,11 @@ func setupTestServer(t *testing.T) (*pgxpool.Pool, http.Handler, func()) {
 	r := chi.NewRouter()
 	authMw := auth.RequireAuth(tokens)
 	publicRoutes := map[string]bool{
-		"/healthz":         true,
-		"/v1/lexicon":      true,
-		"/v1/auth/demo":    true,
-		"/v1/auth/refresh": true,
+		"/healthz":            true,
+		"/v1/lexicon":         true,
+		"/v1/auth/demo":       true,
+		"/v1/auth/refresh":    true,
+		"/v1/auth/pair/claim": true,
 	}
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -154,7 +155,7 @@ func TestPostgresEndToEndFlow(t *testing.T) {
 			{
 				ClientEventId:   "e2e-evt-1",
 				Source:          gen.Extension,
-				AppOrDomain:     "tiktok.com",
+				AppOrDomain:     "instagram.com",
 				StartedAt:       now.Add(-95 * time.Minute),
 				EndedAt:         now,
 				DurationSeconds: 95 * 60,
@@ -225,5 +226,29 @@ func TestPostgresEndToEndFlow(t *testing.T) {
 	_ = json.Unmarshal(lbRec.Body.Bytes(), &lbResp)
 	if len(lbResp.Entries) < 2 {
 		t.Fatalf("expected seeded friends on leaderboard, got %d", len(lbResp.Entries))
+	}
+
+	// 6. Cross-device pairing code
+	pairReq := httptest.NewRequest(http.MethodPost, "/v1/auth/pair", nil)
+	pairReq.Header.Set("Authorization", "Bearer "+authResp.AccessToken)
+	pairRec := httptest.NewRecorder()
+	router.ServeHTTP(pairRec, pairReq)
+	if pairRec.Code != http.StatusOK {
+		t.Fatalf("create pair code failed: %d %s", pairRec.Code, pairRec.Body.String())
+	}
+	var pairCodeResp gen.PairCodeResponse
+	_ = json.Unmarshal(pairRec.Body.Bytes(), &pairCodeResp)
+
+	claimBody, _ := json.Marshal(gen.ClaimPairRequest{Code: pairCodeResp.Code})
+	claimReq := httptest.NewRequest(http.MethodPost, "/v1/auth/pair/claim", bytes.NewReader(claimBody))
+	claimRec := httptest.NewRecorder()
+	router.ServeHTTP(claimRec, claimReq)
+	if claimRec.Code != http.StatusOK {
+		t.Fatalf("claim pair code failed: %d %s", claimRec.Code, claimRec.Body.String())
+	}
+	var claimedAuth gen.AuthResponse
+	_ = json.Unmarshal(claimRec.Body.Bytes(), &claimedAuth)
+	if claimedAuth.User.Id != authResp.User.Id {
+		t.Fatalf("expected paired device to share user id %s, got %s", authResp.User.Id, claimedAuth.User.Id)
 	}
 }
