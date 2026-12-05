@@ -41,6 +41,7 @@ import app.spineless.ui.theme.DarkGreen
 import app.spineless.ui.theme.Dusk
 import app.spineless.ui.theme.Gold
 import app.spineless.ui.theme.Ink
+import app.spineless.ui.theme.PhoneGlow
 import app.spineless.ui.theme.Sand
 import app.spineless.ui.theme.SandLight
 import app.spineless.ui.theme.Terracotta
@@ -48,6 +49,7 @@ import app.spineless.ui.theme.WarningPink
 
 data class SpinelessActions(
     val onDemoLogin: () -> Unit,
+    val onClaimPairCode: (String) -> Unit,
     val onSyncNow: () -> Unit,
     val onQueueSampleSession: (Int) -> Unit,
     val onUpdateApiUrl: (String) -> Unit,
@@ -101,6 +103,7 @@ fun SpinelessMainContent(
         }
 
         if (snapshot.accessToken.isEmpty()) {
+            var pairCodeInput by remember { mutableStateOf("") }
             PixelCard {
                 Text(
                     text = "Connect to track phone doomscrolls",
@@ -111,6 +114,20 @@ fun SpinelessMainContent(
                     text = "Enter Demo Mode",
                     tag = "android_demo_login_btn",
                     onClick = actions.onDemoLogin,
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = pairCodeInput,
+                    onValueChange = { pairCodeInput = it.uppercase().take(6) },
+                    label = { Text("Web Pairing Code") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                PixelButton(
+                    text = "Link Same Account",
+                    palette = PixelButtonPalette(container = Dusk, content = PhoneGlow),
+                    onClick = { actions.onClaimPairCode(pairCodeInput) },
                 )
             }
         }
@@ -192,7 +209,7 @@ private fun HomeTab(
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             PixelCactusCanvas(
                 mood = snapshot.mood,
-                equippedCosmetic = "cowboy_hat",
+                equippedCosmetic = "santa_hat",
             )
         }
 

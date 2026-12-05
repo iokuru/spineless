@@ -67,6 +67,15 @@ class MainActivity : ComponentActivity() {
                                         )
                                 }
                             },
+                            onClaimPairCode = { code ->
+                                scope.launch {
+                                    msg =
+                                        repository.claimPairCode(code).fold(
+                                            onSuccess = { "Linked account @${it.user.handle}" },
+                                            onFailure = { "Pairing failed: ${it.message}" },
+                                        )
+                                }
+                            },
                             onSyncNow = {
                                 scope.launch {
                                     val synced = repository.collectAndSyncSystemUsage()
@@ -75,7 +84,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onQueueSampleSession = { mins ->
                                 scope.launch {
-                                    val pending = repository.queueManualUsage("com.zhiliaoapp.musically", mins)
+                                    val pending = repository.queueManualUsage("com.instagram.android", mins)
                                     msg = "Queued ${mins}m session ($pending pending)"
                                 }
                             },
