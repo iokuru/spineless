@@ -23,3 +23,5 @@ export type EmoteEvent = components['schemas']['EmoteEvent'];
 export type UsageEventInput = components['schemas']['UsageEventInput'];
 export type IngestUsageResponse = components['schemas']['IngestUsageResponse'];
 export type ScreenshotParseResponse = components['schemas']['ScreenshotParseResponse'];
+export type PairCodeResponse = components['schemas']['PairCodeResponse'];
+export type ClaimPairRequest = components['schemas']['ClaimPairRequest'];
