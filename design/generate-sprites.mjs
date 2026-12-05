@@ -276,8 +276,8 @@ function generateCactusSheet() {
 }
 
 function generateAccessoriesSheet() {
-  const sheet = createCanvas(128, 32);
-  const items = ['cowboy_hat', 'earbuds', 'flower_crown', 'tumbler_pot'];
+  const sheet = createCanvas(160, 32);
+  const items = ['cowboy_hat', 'earbuds', 'flower_crown', 'tumbler_pot', 'santa_hat'];
 
   // 0: cowboy_hat
   {
@@ -320,6 +320,19 @@ function generateAccessoriesSheet() {
   // 3: tumbler_pot
   {
     drawPot(sheet, 96, 0, 'tumbler');
+  }
+
+  // 4: santa_hat
+  {
+    const ox = 128;
+    fillRect(sheet, ox + 12, 2, 6, 2, C.T);
+    fillRect(sheet, ox + 11, 4, 8, 2, C.T);
+    fillRect(sheet, ox + 10, 6, 10, 2, C.W);
+    fillRect(sheet, ox + 18, 3, 3, 2, C.T);
+    fillRect(sheet, ox + 20, 4, 3, 3, C.C);
+    fillRect(sheet, ox + 9, 7, 12, 2, C.C);
+    fillRect(sheet, ox + 9, 6, 12, 1, C.K);
+    fillRect(sheet, ox + 9, 9, 12, 1, C.K);
   }
 
   fs.writeFileSync(path.join(sheetsDir, 'accessories.png'), PNG.sync.write(sheet));
@@ -429,3 +442,96 @@ generateCactusSheet();
 generateAccessoriesSheet();
 generateOwlSheet();
 generateBackgroundsSheet();
+generateSeasonsSheet();
+
+function generateSeasonsSheet() {
+  const scenes = ['winter', 'spring', 'summer', 'monsoon', 'festive'];
+  const sheet = createCanvas(160, 96 * scenes.length);
+
+  // 0: winter (snowy caps, pixel pine tree with lights, falling snow pixels)
+  {
+    const oy = 0;
+    // snow caps on distant mesas
+    fillRect(sheet, 18, oy + 49, 24, 2, C.C);
+    fillRect(sheet, 12, oy + 55, 6, 2, C.C);
+    fillRect(sheet, 42, oy + 55, 6, 2, C.C);
+    fillRect(sheet, 112, oy + 51, 22, 2, C.C);
+    fillRect(sheet, 102, oy + 57, 10, 2, C.C);
+    // snow crust along ground
+    for (let x = 0; x < 160; x++) {
+      const hill = Math.round(Math.sin(x / 18) * 3) + 70;
+      fillRect(sheet, x, oy + hill, 1, 3, C.C);
+    }
+    // pixel pine tree on right
+    const tx = 132;
+    fillRect(sheet, tx + 4, oy + 62, 4, 8, C.R);
+    fillRect(sheet, tx, oy + 58, 12, 4, C.D);
+    fillRect(sheet, tx + 1, oy + 54, 10, 4, C.G);
+    fillRect(sheet, tx + 2, oy + 50, 8, 4, C.D);
+    fillRect(sheet, tx + 4, oy + 46, 4, 4, C.G);
+    fillRect(sheet, tx + 5, oy + 44, 2, 2, C.Y);
+    // ornaments
+    setPixel(sheet, tx + 3, oy + 59, C.W);
+    setPixel(sheet, tx + 8, oy + 58, C.P);
+    setPixel(sheet, tx + 4, oy + 55, C.Y);
+    setPixel(sheet, tx + 7, oy + 52, C.W);
+    // tiny snowman on left
+    fillRect(sheet, 18, oy + 62, 8, 8, C.C);
+    fillRect(sheet, 19, oy + 57, 6, 5, C.C);
+    fillRect(sheet, 18, oy + 56, 8, 1, C.K);
+    fillRect(sheet, 20, oy + 53, 4, 3, C.K);
+    setPixel(sheet, 21, oy + 58, C.K);
+    setPixel(sheet, 23, oy + 58, C.K);
+    setPixel(sheet, 22, oy + 60, C.T);
+  }
+
+  // 1: spring (wildflowers and blooming desert grass)
+  {
+    const oy = 96;
+    const spots = [16, 28, 44, 114, 128, 144];
+    spots.forEach((sx, idx) => {
+      const sy = Math.round(Math.sin(sx / 18) * 3) + 70;
+      fillRect(sheet, sx, oy + sy - 3, 1, 3, C.G);
+      fillRect(sheet, sx - 1, oy + sy - 5, 3, 2, idx % 2 === 0 ? C.W : C.Y);
+    });
+  }
+
+  // 2: summer (blazing pixel sun rays and heat shimmer)
+  {
+    const oy = 192;
+    fillRect(sheet, 120, oy + 14, 16, 16, C.Y);
+    fillRect(sheet, 123, oy + 17, 10, 10, C.B);
+    for (let x = 14; x < 146; x += 18) {
+      fillRect(sheet, x, oy + 64, 6, 1, C.B);
+    }
+  }
+
+  // 3: monsoon (dark clouds, rain drops, ground puddles)
+  {
+    const oy = 288;
+    fillRect(sheet, 14, oy + 8, 44, 10, C.O);
+    fillRect(sheet, 22, oy + 4, 28, 4, C.O);
+    fillRect(sheet, 96, oy + 10, 48, 10, C.U);
+    fillRect(sheet, 106, oy + 6, 28, 4, C.U);
+    fillRect(sheet, 22, oy + 78, 22, 3, C.P);
+    fillRect(sheet, 118, oy + 80, 24, 3, C.P);
+  }
+
+  // 4: festive (oct-nov diyas and warm lanterns)
+  {
+    const oy = 384;
+    const diyaX = [20, 42, 118, 140];
+    for (const dx of diyaX) {
+      const dy = Math.round(Math.sin(dx / 18) * 3) + 70;
+      fillRect(sheet, dx, oy + dy - 2, 6, 2, C.T);
+      fillRect(sheet, dx + 2, oy + dy - 5, 2, 3, C.Y);
+      setPixel(sheet, dx + 2, oy + dy - 6, C.W);
+    }
+  }
+
+  fs.writeFileSync(path.join(sheetsDir, 'seasons.png'), PNG.sync.write(sheet));
+  fs.writeFileSync(
+    path.join(sheetsDir, 'seasons.json'),
+    JSON.stringify({ frameWidth: 160, frameHeight: 96, seasons: scenes }, null, 2)
+  );
+}
