@@ -105,11 +105,11 @@ export function HomeScreen() {
             >
               {snap.label}
             </span>
-            <span className="font-pixel text-xs px-2 py-1 bg-[#FAF0D4] border-2 border-[#161616]">
+            <span className="font-pixel text-xs px-2 py-1 bg-[#181A3B] text-[#F4C430] border-2 border-[#161616]">
               Streak: {snap.streakDays}d
             </span>
           </div>
-          <span className="font-pixel text-xs text-[#8C7A6B]">
+          <span className="font-pixel text-xs text-[#6EE7F9]">
             Today: {snap.doomMinutesToday}m / {snap.dailyBudgetMinutes}m
           </span>
         </div>
@@ -121,8 +121,8 @@ export function HomeScreen() {
           equippedCosmetic={snap.equippedCosmetic}
         />
 
-        <div className="bg-[#FAF0D4] border-2 border-[#161616] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xl" data-testid="cactus-tagline">
+        <div className="pixel-subpanel p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-xl text-[#FFF8E7]" data-testid="cactus-tagline">
             {explainPlain ? snap.plainEnglish : snap.tagline}
           </p>
           <button
@@ -131,7 +131,7 @@ export function HomeScreen() {
               sfx.click();
               setExplainPlain((v) => !v);
             }}
-            className="pixel-btn px-2.5 py-1 bg-[#FFF8E7] text-xs shrink-0"
+            className="pixel-btn px-2.5 py-1 bg-[#FAF0D4] text-[#161616] text-xs shrink-0"
           >
             {explainPlain ? 'Show Cactus Voice' : "Explain this, I'm old"}
           </button>
@@ -147,12 +147,12 @@ export function HomeScreen() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="pixel-panel p-4 space-y-3">
-          <h3 className="font-pixel text-xs uppercase">Log Doom Session</h3>
+          <h3 className="font-pixel text-xs uppercase text-[#F4C430]">Log Doom Session</h3>
           <div className="flex flex-wrap gap-2 items-center">
             <select
               value={logDomain}
               onChange={(e) => setLogDomain(e.target.value)}
-              className="border-2 border-[#161616] bg-[#FFF8E7] px-2 py-1 text-lg"
+              className="pixel-input px-2 py-1 text-lg"
             >
               {INDIA_DOMAINS.map((d) => (
                 <option key={d} value={d}>
@@ -166,7 +166,7 @@ export function HomeScreen() {
               max={240}
               value={logMinutes}
               onChange={(e) => setLogMinutes(Number(e.target.value))}
-              className="w-20 border-2 border-[#161616] bg-[#FFF8E7] px-2 py-1 text-lg"
+              className="pixel-input w-20 px-2 py-1 text-lg"
               aria-label="Session minutes"
             />
             <button
@@ -182,11 +182,11 @@ export function HomeScreen() {
         </div>
 
         <div className="pixel-panel p-4 space-y-3">
-          <h3 className="font-pixel text-xs uppercase">Screen Time Screenshot</h3>
-          <p className="text-base text-[#8C7A6B]">
+          <h3 className="font-pixel text-xs uppercase text-[#F4C430]">Screen Time Screenshot</h3>
+          <p className="text-base text-[#F2D7A0]">
             Upload a phone Screen Time screenshot to import app durations.
           </p>
-          <label className="pixel-btn inline-block px-3 py-1.5 bg-[#2B2D5E] text-[#6EE7F9]">
+          <label className="pixel-btn inline-block px-3 py-1.5 bg-[#3E8E41] text-[#FFF8E7]">
             {screenshotMutation.isPending ? 'Parsing...' : 'Upload Screenshot'}
             <input
               type="file"
@@ -199,7 +199,7 @@ export function HomeScreen() {
       </div>
 
       {notice && (
-        <div className="pixel-panel px-3 py-2 bg-[#FAF0D4] text-base">{notice}</div>
+        <div className="pixel-panel px-3 py-2 text-[#6EE7F9] text-base">{notice}</div>
       )}
     </div>
   );

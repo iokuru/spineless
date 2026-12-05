@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { apiClient } from '../api/client';
 import type { SlangIntensity, UserProfile } from '../api/types';
+import { PixelStage } from '../components/PixelStage';
 import { sfx } from '../lib/sound';
 
 const PRESET_DOMAINS = [
@@ -20,6 +21,7 @@ interface OnboardingScreenProps {
 }
 
 export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
+  const [displayName, setDisplayName] = useState(user.displayName);
   const [domains, setDomains] = useState<string[]>(user.doomDomains);
   const [budget, setBudget] = useState<number>(user.dailyBudgetMinutes);
   const [intensity, setIntensity] = useState<SlangIntensity>(user.slangIntensity);
@@ -37,6 +39,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
     setSaving(true);
     try {
       const updated = await apiClient.updateMe({
+        displayName: displayName.trim() || user.displayName,
         doomDomains: domains,
         dailyBudgetMinutes: budget,
         slangIntensity: intensity,
@@ -49,16 +52,39 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
   }
 
   return (
-    <div className="pixel-panel p-5 max-w-xl mx-auto space-y-5">
-      <div>
-        <h2 className="font-pixel text-lg">Configure Your Doom Budget</h2>
-        <p className="text-base text-[#8C7A6B]">
+    <div className="pixel-panel p-6 max-w-xl mx-auto space-y-5">
+      <div className="text-center space-y-1">
+        <h2 className="font-pixel text-xl text-[#F4C430]">Set Up Your Cactus</h2>
+        <p className="text-base text-[#F2D7A0]">
           Only per-app durations and scroll distance are tracked. Content stays on your device.
         </p>
       </div>
 
+      <div className="pixel-subpanel p-3 text-center">
+        <PixelStage
+          mood="locked_in"
+          timeOfDay="night"
+          owlVisible={false}
+          equippedCosmetic={user.equippedCosmetic}
+          scale={4}
+        />
+      </div>
+
       <div>
-        <div className="font-pixel text-xs mb-2">Pick Doom Domains</div>
+        <label className="font-pixel text-xs text-[#F4C430] block mb-1" htmlFor="onboard-name">
+          Display Name
+        </label>
+        <input
+          id="onboard-name"
+          type="text"
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          className="pixel-input w-full px-3 py-1.5 text-lg"
+        />
+      </div>
+
+      <div>
+        <div className="font-pixel text-xs text-[#F4C430] mb-2">Pick Doom Domains</div>
         <div className="flex flex-wrap gap-2">
           {PRESET_DOMAINS.map((d) => {
             const active = domains.includes(d);
@@ -68,7 +94,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
                 type="button"
                 onClick={() => toggleDomain(d)}
                 className={`pixel-btn px-3 py-1.5 text-xs ${
-                  active ? 'bg-[#C8603A] text-[#FFF8E7]' : 'bg-[#FAF0D4] text-[#161616]'
+                  active ? 'bg-[#3E8E41] text-[#FFF8E7]' : 'bg-[#181A3B] text-[#FAF0D4]'
                 }`}
               >
                 {d}
@@ -79,7 +105,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
       </div>
 
       <div>
-        <label className="font-pixel text-xs block mb-1" htmlFor="onboard-budget">
+        <label className="font-pixel text-xs text-[#F4C430] block mb-1" htmlFor="onboard-budget">
           Daily Doom Budget: {budget} min
         </label>
         <input
@@ -90,12 +116,12 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
           step={15}
           value={budget}
           onChange={(e) => setBudget(Number(e.target.value))}
-          className="w-full accent-[#3E8E41]"
+          className="w-full accent-[#6BC25F]"
         />
       </div>
 
       <div>
-        <div className="font-pixel text-xs mb-2">Slang Intensity</div>
+        <div className="font-pixel text-xs text-[#F4C430] mb-2">Slang Intensity</div>
         <div className="grid grid-cols-3 gap-2">
           {(['normal', 'cooked', 'fully_brainrot'] as const).map((lvl) => (
             <button
@@ -106,7 +132,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
                 setIntensity(lvl);
               }}
               className={`pixel-btn py-2 px-2 text-xs ${
-                intensity === lvl ? 'bg-[#2B2D5E] text-[#6EE7F9]' : 'bg-[#FAF0D4] text-[#161616]'
+                intensity === lvl ? 'bg-[#6EE7F9] text-[#161616]' : 'bg-[#181A3B] text-[#FAF0D4]'
               }`}
             >
               {lvl.replace('_', ' ')}
@@ -117,11 +143,11 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
 
       <button
         type="button"
-        onClick={handleFinish}
+        onClick={() => void handleFinish()}
         disabled={saving || domains.length === 0}
         className="pixel-btn w-full py-2.5 bg-[#3E8E41] text-[#FFF8E7]"
       >
-        {saving ? 'Saving...' : 'Lock In Settings'}
+        {saving ? 'Saving...' : 'Complete Setup'}
       </button>
     </div>
   );
