@@ -68,3 +68,14 @@ WHERE refresh_token_hash = $1 AND revoked_at IS NULL AND expires_at > NOW();
 
 -- name: RevokeSession :exec
 UPDATE sessions SET revoked_at = NOW() WHERE refresh_token_hash = $1;
+
+-- name: CreatePairCode :one
+INSERT INTO pair_codes (code, user_id, expires_at)
+VALUES ($1, $2, $3)
+RETURNING *;
+
+-- name: ClaimPairCode :one
+UPDATE pair_codes
+SET claimed_at = NOW()
+WHERE code = $1 AND claimed_at IS NULL AND expires_at > NOW()
+RETURNING *;
