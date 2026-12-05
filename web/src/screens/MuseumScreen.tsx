@@ -38,11 +38,11 @@ export function MuseumScreen() {
 
       <div className="pixel-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-pixel text-base">Cosmetics Wardrobe</h2>
+          <h2 className="font-pixel text-base text-[#F4C430]">Cosmetics Wardrobe</h2>
           <button
             type="button"
             onClick={() => equipMutation.mutate('none')}
-            className="pixel-btn px-3 py-1 bg-[#FAF0D4] text-xs"
+            className="pixel-btn px-3 py-1 bg-[#181A3B] text-[#FAF0D4] text-xs"
           >
             Unequip
           </button>
@@ -52,21 +52,25 @@ export function MuseumScreen() {
           {cosmetics.map((cos) => (
             <div
               key={cos.id}
-              className={`border-2 border-[#161616] p-3 flex flex-col justify-between gap-2 text-center ${
-                cos.unlocked ? 'bg-[#FAF0D4]' : 'bg-[#D9B675] opacity-70'
+              className={`pixel-subpanel p-3 flex flex-col justify-between gap-2 text-center ${
+                cos.unlocked ? '' : 'opacity-65'
               }`}
             >
               <PixelCosmeticIcon cosmeticId={cos.id} />
               <div>
-                <div className="font-pixel text-xs">{cos.name}</div>
-                <div className="text-sm text-[#8C7A6B]">Slot: {cos.slot}</div>
+                <div className="font-pixel text-xs text-[#FFF8E7]">{cos.name}</div>
+                <div className="text-sm text-[#F2D7A0]">Slot: {cos.slot}</div>
               </div>
               <button
                 type="button"
                 disabled={!cos.unlocked || cos.equipped || equipMutation.isPending}
                 onClick={() => equipMutation.mutate(cos.id)}
                 className={`pixel-btn py-1.5 px-2 text-xs ${
-                  cos.equipped ? 'bg-[#3E8E41] text-[#FFF8E7]' : 'bg-[#FFF8E7] text-[#161616]'
+                  cos.equipped
+                    ? 'bg-[#3E8E41] text-[#FFF8E7]'
+                    : cos.unlocked
+                      ? 'bg-[#F4C430] text-[#161616]'
+                      : 'bg-[#2B2D5E] text-[#8C7A6B]'
                 }`}
               >
                 {cos.equipped ? 'Equipped' : cos.unlocked ? 'Equip' : 'Locked'}
@@ -77,28 +81,28 @@ export function MuseumScreen() {
       </div>
 
       <div className="pixel-panel p-4 space-y-3">
-        <h2 className="font-pixel text-base">Achievements</h2>
+        <h2 className="font-pixel text-base text-[#F4C430]">Achievements</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {achievements.map((ach) => (
             <div
               key={ach.id}
-              className={`border-2 border-[#161616] p-3 space-y-1 ${
-                ach.unlocked ? 'bg-[#FAF0D4]' : 'bg-[#D9B675] opacity-75'
-              }`}
+              className={`pixel-subpanel p-3 space-y-1 ${ach.unlocked ? '' : 'opacity-70'}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-pixel text-xs">{ach.name}</span>
+                <span className="font-pixel text-xs text-[#FFF8E7]">{ach.name}</span>
                 <span
                   className={`font-pixel text-[10px] px-1.5 py-0.5 border border-[#161616] ${
-                    ach.unlocked ? 'bg-[#F4C430]' : 'bg-[#FFF8E7]'
+                    ach.unlocked
+                      ? 'bg-[#F4C430] text-[#161616]'
+                      : 'bg-[#2B2D5E] text-[#F2D7A0]'
                   }`}
                 >
                   {ach.unlocked ? 'UNLOCKED' : 'LOCKED'}
                 </span>
               </div>
-              <p className="text-base">{ach.description}</p>
+              <p className="text-base text-[#FAF0D4]">{ach.description}</p>
               {ach.unlockLine && (
-                <p className="text-sm text-[#1F4D2B]">{ach.unlockLine}</p>
+                <p className="text-sm text-[#6EE7F9]">{ach.unlockLine}</p>
               )}
             </div>
           ))}
