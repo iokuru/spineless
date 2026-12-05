@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import type { SlangIntensity, UserProfile } from '../api/types';
+import { PixelIcon } from '../components/PixelIcons';
+import { getSeasonMeta } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 interface SettingsScreenProps {
@@ -65,13 +67,42 @@ export function SettingsScreen({
     if (!next) sfx.click();
   }
 
+  function handleExportData() {
+    sfx.click();
+    const payload = {
+      handle: user.handle,
+      displayName: user.displayName,
+      dailyBudgetMinutes: budget,
+      slangIntensity: intensity,
+      doomDomains: domainsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      timezone,
+      auraBalance: user.auraBalance,
+      streakDays: user.streakDays,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `spineless-${user.handle}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setSavedMsg('Exported JSON snapshot.');
+  }
+
+  const season = getSeasonMeta('auto');
+  const budgetSegments = Math.max(1, Math.min(12, Math.round(budget / 20)));
+
   return (
     <div className="space-y-4 max-w-xl mx-auto">
       <div className="pixel-panel p-5 space-y-4">
         <h2 className="font-pixel text-base text-[#F4C430]">Settings</h2>
 
-        <div>
-          <label className="font-pixel text-xs block mb-1 text-[#FAF0D4]" htmlFor="set-budget">
+        <div className="space-y-2">
+          <label className="font-pixel text-xs block text-[#FAF0D4]" htmlFor="set-budget">
             Daily Doom Budget: {budget} min
           </label>
           <input
@@ -84,6 +115,16 @@ export function SettingsScreen({
             onChange={(e) => setBudget(Number(e.target.value))}
             className="w-full accent-[#6BC25F]"
           />
+          <div className="grid grid-cols-12 gap-1" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, idx) => (
+              <div
+                key={idx}
+                className={`h-2.5 border border-[#161616] ${
+                  idx < budgetSegments ? 'bg-[#6BC25F]' : 'bg-[#181A3B]'
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         <div>
@@ -150,11 +191,36 @@ export function SettingsScreen({
           </button>
           <button
             type="button"
+            onClick={() => sfx.unlock()}
+            className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#6EE7F9] text-xs"
+          >
+            Test SFX
+          </button>
+          <button
+            type="button"
             onClick={onReopenOnboarding}
             className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#FAF0D4] text-xs"
           >
             Picker Wizard
           </button>
+          <button
+            type="button"
+            onClick={handleExportData}
+            className="pixel-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#181A3B] text-[#F4C430] text-xs"
+          >
+            <PixelIcon name="download" size={14} />
+            <span>Export JSON</span>
+          </button>
+        </div>
+
+        <div className="pixel-subpanel p-3 flex flex-wrap items-center justify-between gap-2 border-[#8C7A6B]">
+          <div>
+            <div className="font-pixel text-[10px] text-[#6EE7F9]">ACTIVE WORLD SEASON</div>
+            <div className="text-base text-[#FAF0D4]">{season.label}</div>
+          </div>
+          <span className="font-pixel text-[9px] px-2 py-1 bg-[#2B2D5E] text-[#F2D7A0] border border-[#161616]">
+            CALENDAR / DEV MANAGED
+          </span>
         </div>
 
         <div className="flex flex-wrap justify-between gap-2 pt-2">
