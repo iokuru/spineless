@@ -1,0 +1,15 @@
+{
+  "buildCommand": "cd web && npm ci && npm run codegen && npm run build",
+  "outputDirectory": "web/dist",
+  "build": {
+    "env": {
+      "VITE_STATIC_DEMO": "true"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
