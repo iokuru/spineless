@@ -11,6 +11,51 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const claimPairCode = `-- name: ClaimPairCode :one
+UPDATE pair_codes
+SET claimed_at = NOW()
+WHERE code = $1 AND claimed_at IS NULL AND expires_at > NOW()
+RETURNING code, user_id, expires_at, claimed_at, created_at
+`
+
+func (q *Queries) ClaimPairCode(ctx context.Context, code string) (PairCode, error) {
+	row := q.db.QueryRow(ctx, claimPairCode, code)
+	var i PairCode
+	err := row.Scan(
+		&i.Code,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.ClaimedAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createPairCode = `-- name: CreatePairCode :one
+INSERT INTO pair_codes (code, user_id, expires_at)
+VALUES ($1, $2, $3)
+RETURNING code, user_id, expires_at, claimed_at, created_at
+`
+
+type CreatePairCodeParams struct {
+	Code      string             `json:"code"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+}
+
+func (q *Queries) CreatePairCode(ctx context.Context, arg CreatePairCodeParams) (PairCode, error) {
+	row := q.db.QueryRow(ctx, createPairCode, arg.Code, arg.UserID, arg.ExpiresAt)
+	var i PairCode
+	err := row.Scan(
+		&i.Code,
+		&i.UserID,
+		&i.ExpiresAt,
+		&i.ClaimedAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const createSession = `-- name: CreateSession :one
 INSERT INTO sessions (user_id, refresh_token_hash, expires_at)
 VALUES ($1, $2, $3)

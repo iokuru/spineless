@@ -76,6 +76,14 @@ type Friendship struct {
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
+type PairCode struct {
+	Code      string             `json:"code"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	ClaimedAt pgtype.Timestamptz `json:"claimed_at"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type Receipt struct {
 	ID                pgtype.UUID        `json:"id"`
 	UserID            pgtype.UUID        `json:"user_id"`

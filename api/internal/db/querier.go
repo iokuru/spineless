@@ -13,7 +13,9 @@ import (
 type Querier interface {
 	AcceptFriendship(ctx context.Context, arg AcceptFriendshipParams) (Friendship, error)
 	AppendAuraEntry(ctx context.Context, arg AppendAuraEntryParams) (AuraLedger, error)
+	ClaimPairCode(ctx context.Context, code string) (PairCode, error)
 	CreateFriendship(ctx context.Context, arg CreateFriendshipParams) (Friendship, error)
+	CreatePairCode(ctx context.Context, arg CreatePairCodeParams) (PairCode, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	EquipUserCosmetic(ctx context.Context, arg EquipUserCosmeticParams) (User, error)
