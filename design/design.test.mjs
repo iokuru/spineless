@@ -41,5 +41,9 @@ describe('design system outputs', () => {
     const backgrounds = PNG.sync.read(fs.readFileSync(path.join(__dirname, 'sheets', 'backgrounds.png')));
     expect(backgrounds.width).toBe(160);
     expect(backgrounds.height).toBe(384);
+
+    const panorama = PNG.sync.read(fs.readFileSync(path.join(__dirname, 'sheets', 'panorama.png')));
+    expect(panorama.width).toBe(320);
+    expect(panorama.height).toBe(180);
   });
 });

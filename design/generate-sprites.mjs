@@ -383,7 +383,7 @@ const BAYER4 = [
 
 function drawDitherBand(png, y0, h, colA, colB, ratio) {
   for (let y = y0; y < y0 + h; y++) {
-    for (let x = 0; x < 160; x++) {
+    for (let x = 0; x < png.width; x++) {
       const threshold = (BAYER4[y % 4][x % 4] + 0.5) / 16;
       setPixel(png, x, y, ratio > threshold ? colB : colA);
     }
@@ -443,6 +443,75 @@ generateAccessoriesSheet();
 generateOwlSheet();
 generateBackgroundsSheet();
 generateSeasonsSheet();
+generatePanoramaSheet();
+
+function generatePanoramaSheet() {
+  const w = 320;
+  const h = 180;
+  const img = createCanvas(w, h);
+
+  fillRect(img, 0, 0, w, 68, C.N);
+  drawDitherBand(img, 68, 18, C.N, C.U, 0.5);
+  fillRect(img, 0, 86, w, 40, C.U);
+
+  const stars = [
+    [14, 14], [38, 28], [62, 11], [95, 22], [124, 16], [156, 9],
+    [188, 26], [218, 13], [244, 24], [278, 15], [304, 29], [48, 46],
+    [110, 40], [170, 44], [232, 39], [290, 48]
+  ];
+  for (const [sx, sy] of stars) {
+    setPixel(img, sx, sy, (sx + sy) % 3 === 0 ? C.P : C.C);
+  }
+
+  fillRect(img, 258, 18, 14, 14, C.Y);
+  fillRect(img, 263, 18, 9, 10, C.N);
+
+  for (let x = 0; x < w; x++) {
+    const ridge = Math.round(Math.sin(x / 28) * 8 + Math.cos(x / 13) * 4) + 98;
+    fillRect(img, x, ridge, 1, h - ridge, C.U);
+  }
+
+  fillRect(img, 26, 86, 52, 34, C.R);
+  fillRect(img, 36, 76, 32, 10, C.R);
+  fillRect(img, 208, 82, 62, 38, C.R);
+  fillRect(img, 220, 72, 36, 10, C.R);
+
+  for (let x = 0; x < w; x++) {
+    const duneY = Math.round(Math.sin(x / 36) * 7 + Math.sin(x / 19) * 3) + 124;
+    fillRect(img, x, duneY, 1, h - duneY, C.T);
+    fillRect(img, x, duneY, 1, 2, C.S);
+  }
+  drawDitherBand(img, 148, 12, C.T, C.R, 0.5);
+  fillRect(img, 0, 160, w, 20, C.R);
+
+  const cactiSpots = [
+    [18, 122], [74, 130], [142, 118], [194, 126], [288, 120]
+  ];
+  for (const [cx, cy] of cactiSpots) {
+    fillRect(img, cx, cy - 16, 4, 18, C.D);
+    fillRect(img, cx - 4, cy - 12, 3, 6, C.D);
+    fillRect(img, cx - 3, cy - 8, 3, 2, C.D);
+    fillRect(img, cx + 5, cy - 10, 3, 5, C.D);
+    fillRect(img, cx + 4, cy - 7, 3, 2, C.D);
+    setPixel(img, cx + 1, cy - 17, C.G);
+  }
+
+  fillRect(img, 152, 134, 16, 12, C.K);
+  fillRect(img, 154, 130, 12, 4, C.A);
+  fillRect(img, 157, 138, 6, 5, C.Y);
+
+  for (let y = 142; y < h; y++) {
+    const t = (y - 142) / (h - 142);
+    const rx = Math.round(240 - t * 90 + Math.sin(y / 5) * 8);
+    const rw = Math.round(6 + t * 18);
+    fillRect(img, rx, y, rw, 1, C.U);
+    if (y % 4 === 0) {
+      fillRect(img, rx + 2, y, Math.max(2, Math.floor(rw / 2)), 1, C.P);
+    }
+  }
+
+  fs.writeFileSync(path.join(sheetsDir, 'panorama.png'), PNG.sync.write(img));
+}
 
 function generateSeasonsSheet() {
   const scenes = ['winter', 'spring', 'summer', 'monsoon', 'festive'];
