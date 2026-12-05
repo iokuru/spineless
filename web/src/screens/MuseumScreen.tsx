@@ -3,11 +3,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import { PixelCosmeticIcon } from '../components/PixelCactusMini';
 import { PixelConfetti } from '../components/PixelConfetti';
+import { PixelWorld } from '../components/PixelWorld';
 import { sfx } from '../lib/sound';
 
 export function MuseumScreen() {
   const qc = useQueryClient();
   const [confetti, setConfetti] = useState(false);
+  const [viewMode, setViewMode] = useState<'world' | 'catalog'>('world');
+
+  const statusQuery = useQuery({
+    queryKey: ['status'],
+    queryFn: () => apiClient.getStatus()
+  });
 
   const museumQuery = useQuery({
     queryKey: ['museum'],
@@ -35,6 +42,54 @@ export function MuseumScreen() {
   return (
     <div className="space-y-4">
       <PixelConfetti active={confetti} />
+
+      <div className="pixel-panel p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-pixel text-base text-[#F4C430]">Museum & Wardrobe</h2>
+          <p className="text-base text-[#F2D7A0]">
+            Explore unlocked badges and cactus gear in 2D or catalog view.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              setViewMode('world');
+            }}
+            className={`pixel-btn px-3 py-1.5 text-xs ${
+              viewMode === 'world' ? 'bg-[#3E8E41] text-[#FFF8E7]' : 'bg-[#181A3B] text-[#FAF0D4]'
+            }`}
+          >
+            2D Gallery
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              setViewMode('catalog');
+            }}
+            className={`pixel-btn px-3 py-1.5 text-xs ${
+              viewMode === 'catalog'
+                ? 'bg-[#3E8E41] text-[#FFF8E7]'
+                : 'bg-[#181A3B] text-[#FAF0D4]'
+            }`}
+          >
+            Catalog Grid
+          </button>
+        </div>
+      </div>
+
+      {viewMode === 'world' && (
+        <PixelWorld
+          mood={statusQuery.data?.mood ?? 'locked_in'}
+          equippedCosmetic={statusQuery.data?.equippedCosmetic}
+          cosmetics={cosmetics}
+          achievements={achievements}
+          onEquipCosmetic={(id) => equipMutation.mutate(id)}
+          equipPending={equipMutation.isPending}
+        />
+      )}
 
       <div className="pixel-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
