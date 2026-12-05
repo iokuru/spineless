@@ -24,6 +24,8 @@ export function SettingsScreen({
   const [timezone, setTimezone] = useState(user.timezone);
   const [notify, setNotify] = useState(user.notificationsEnabled);
   const [muted, setMuted] = useState(sfx.isMuted());
+  const [apiUrl, setApiUrl] = useState(apiClient.getApiBaseUrl());
+  const [pairCode, setPairCode] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const saveMutation = useMutation({
@@ -40,10 +42,19 @@ export function SettingsScreen({
       }),
     onSuccess: (updated) => {
       sfx.unlock();
+      apiClient.setApiBaseUrl(apiUrl);
       onUserUpdated(updated);
       setSavedMsg('Settings saved.');
       void qc.invalidateQueries({ queryKey: ['status'] });
       void qc.invalidateQueries({ queryKey: ['museum'] });
+    }
+  });
+
+  const pairMutation = useMutation({
+    mutationFn: () => apiClient.createPairCode(),
+    onSuccess: (res) => {
+      sfx.unlock();
+      setPairCode(res.code);
     }
   });
 
@@ -55,115 +66,165 @@ export function SettingsScreen({
   }
 
   return (
-    <div className="pixel-panel p-5 max-w-xl mx-auto space-y-4">
-      <h2 className="font-pixel text-base">Settings</h2>
+    <div className="space-y-4 max-w-xl mx-auto">
+      <div className="pixel-panel p-5 space-y-4">
+        <h2 className="font-pixel text-base">Settings</h2>
 
-      <div>
-        <label className="font-pixel text-xs block mb-1" htmlFor="set-budget">
-          Daily Doom Budget: {budget} min
-        </label>
-        <input
-          id="set-budget"
-          type="range"
-          min={15}
-          max={240}
-          step={15}
-          value={budget}
-          onChange={(e) => setBudget(Number(e.target.value))}
-          className="w-full accent-[#3E8E41]"
-        />
-      </div>
-
-      <div>
-        <div className="font-pixel text-xs mb-1">Slang Intensity</div>
-        <div className="grid grid-cols-3 gap-2">
-          {(['normal', 'cooked', 'fully_brainrot'] as const).map((lvl) => (
-            <button
-              key={lvl}
-              type="button"
-              onClick={() => {
-                sfx.click();
-                setIntensity(lvl);
-              }}
-              className={`pixel-btn py-2 px-2 text-xs ${
-                intensity === lvl ? 'bg-[#2B2D5E] text-[#6EE7F9]' : 'bg-[#FAF0D4] text-[#161616]'
-              }`}
-            >
-              {lvl.replace('_', ' ')}
-            </button>
-          ))}
+        <div>
+          <label className="font-pixel text-xs block mb-1" htmlFor="set-budget">
+            Daily Doom Budget: {budget} min
+          </label>
+          <input
+            id="set-budget"
+            type="range"
+            min={15}
+            max={240}
+            step={15}
+            value={budget}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            className="w-full accent-[#3E8E41]"
+          />
         </div>
+
+        <div>
+          <div className="font-pixel text-xs mb-1">Slang Intensity</div>
+          <div className="grid grid-cols-3 gap-2">
+            {(['normal', 'cooked', 'fully_brainrot'] as const).map((lvl) => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  setIntensity(lvl);
+                }}
+                className={`pixel-btn py-2 px-2 text-xs ${
+                  intensity === lvl ? 'bg-[#2B2D5E] text-[#6EE7F9]' : 'bg-[#FAF0D4] text-[#161616]'
+                }`}
+              >
+                {lvl.replace('_', ' ')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="font-pixel text-xs block mb-1" htmlFor="set-domains">
+            Doom Domains (comma separated)
+          </label>
+          <input
+            id="set-domains"
+            type="text"
+            value={domainsText}
+            onChange={(e) => setDomainsText(e.target.value)}
+            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+          />
+        </div>
+
+        <div>
+          <label className="font-pixel text-xs block mb-1" htmlFor="set-tz">
+            Timezone
+          </label>
+          <input
+            id="set-tz"
+            type="text"
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setNotify((v) => !v)}
+            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+          >
+            Notifications: {notify ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+          >
+            8-Bit Sound: {muted ? 'MUTED' : 'ON'}
+          </button>
+          <button
+            type="button"
+            onClick={onReopenOnboarding}
+            className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
+          >
+            Picker Wizard
+          </button>
+        </div>
+
+        <div className="flex flex-wrap justify-between gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => saveMutation.mutate()}
+            disabled={saveMutation.isPending}
+            className="pixel-btn px-4 py-2 bg-[#3E8E41] text-[#FFF8E7]"
+          >
+            Save Changes
+          </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="pixel-btn px-4 py-2 bg-[#FF4F8B] text-[#FFF8E7]"
+          >
+            Sign Out
+          </button>
+        </div>
+
+        {savedMsg && <p className="text-[#3E8E41] text-base">{savedMsg}</p>}
       </div>
 
-      <div>
-        <label className="font-pixel text-xs block mb-1" htmlFor="set-domains">
-          Doom Domains (comma separated)
-        </label>
-        <input
-          id="set-domains"
-          type="text"
-          value={domainsText}
-          onChange={(e) => setDomainsText(e.target.value)}
-          className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
-        />
-      </div>
+      <div className="pixel-panel p-5 space-y-3">
+        <h3 className="font-pixel text-sm">Same Account on Web, Extension, and Android</h3>
+        <p className="text-base text-[#8C7A6B]">
+          Point all devices to the same API server URL, then generate a pairing code to link your phone or Chrome extension to @{user.handle}.
+        </p>
 
-      <div>
-        <label className="font-pixel text-xs block mb-1" htmlFor="set-tz">
-          Timezone
-        </label>
-        <input
-          id="set-tz"
-          type="text"
-          value={timezone}
-          onChange={(e) => setTimezone(e.target.value)}
-          className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
-        />
-      </div>
+        <div>
+          <label className="font-pixel text-xs block mb-1" htmlFor="set-api-url">
+            API Server URL
+          </label>
+          <input
+            id="set-api-url"
+            type="url"
+            value={apiUrl}
+            onChange={(e) => setApiUrl(e.target.value)}
+            placeholder="https://spineless-api.onrender.com"
+            className="w-full border-2 border-[#161616] bg-[#FFF8E7] px-3 py-1.5 text-lg"
+          />
+        </div>
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => setNotify((v) => !v)}
-          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
-        >
-          Notifications: {notify ? 'ON' : 'OFF'}
-        </button>
-        <button
-          type="button"
-          onClick={toggleMute}
-          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
-        >
-          8-Bit Sound: {muted ? 'MUTED' : 'ON'}
-        </button>
-        <button
-          type="button"
-          onClick={onReopenOnboarding}
-          className="pixel-btn px-3 py-1.5 bg-[#FAF0D4] text-xs"
-        >
-          Picker Wizard
-        </button>
-      </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => pairMutation.mutate()}
+            disabled={pairMutation.isPending}
+            className="pixel-btn px-3 py-2 bg-[#2B2D5E] text-[#6EE7F9]"
+            data-testid="generate-pair-btn"
+          >
+            {pairMutation.isPending ? 'Generating...' : 'Generate Pairing Code'}
+          </button>
 
-      <div className="flex flex-wrap justify-between gap-2 pt-2">
-        <button
-          type="button"
-          onClick={() => saveMutation.mutate()}
-          disabled={saveMutation.isPending}
-          className="pixel-btn px-4 py-2 bg-[#3E8E41] text-[#FFF8E7]"
-        >
-          Save Changes
-        </button>
-        <button
-          type="button"
-          onClick={onLogout}
-          className="pixel-btn px-4 py-2 bg-[#FF4F8B] text-[#FFF8E7]"
-        >
-          Sign Out
-        </button>
-      </div>
+          {pairCode && (
+            <span
+              className="font-pixel text-base px-3 py-1.5 bg-[#FAF0D4] border-2 border-[#161616]"
+              data-testid="pair-code-value"
+            >
+              {pairCode}
+            </span>
+          )}
+        </div>
 
-      {savedMsg && <p className="text-[#3E8E41] text-base">{savedMsg}</p>}
+        {apiClient.isStaticMode() && (
+          <p className="text-sm text-[#994224]">
+            Running in browser-only static demo mode. Set a live API Server URL and sign in again to sync across devices.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

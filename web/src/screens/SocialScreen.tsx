@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
+import { PixelCactusMini } from '../components/PixelCactusMini';
 import type { EmoteKind } from '../api/types';
 import { sfx } from '../lib/sound';
 
@@ -76,6 +77,7 @@ export function SocialScreen() {
             >
               <div className="flex items-center gap-3">
                 <span className="font-pixel text-sm w-7">#{row.rank}</span>
+                <PixelCactusMini mood={row.mood} />
                 <div>
                   <div className="font-pixel text-xs">
                     {row.displayName} (@{row.handle})
