@@ -330,6 +330,26 @@ export const demoAdapter = {
         todayRow.mood = nextMood;
         todayRow.auraDelta += auraDelta;
       }
+
+      const appRow = s.topApps.find((a) => a.appOrDomain === ev.appOrDomain);
+      if (appRow) {
+        appRow.minutes += mins;
+        appRow.scrollMeters = Number((appRow.scrollMeters + ev.scrollMeters).toFixed(1));
+      } else {
+        s.topApps.push({
+          appOrDomain: ev.appOrDomain,
+          minutes: mins,
+          scrollMeters: Number(ev.scrollMeters.toFixed(1))
+        });
+      }
+      s.topApps.sort((a, b) => b.minutes - a.minutes);
+    }
+
+    const totalScroll = s.days.reduce((acc, d) => acc + d.scrollMeters, 0);
+    const newAchievements: string[] = [];
+    if (totalScroll >= 1000 && !s.unlockedAchievements.includes('kilometer_club')) {
+      s.unlockedAchievements.push('kilometer_club');
+      newAchievements.push('kilometer_club');
     }
 
     s.user.mood = buildStatus(s).mood;
@@ -339,13 +359,13 @@ export const demoAdapter = {
       duplicates,
       auraDelta,
       status: buildStatus(s),
-      newAchievements: []
+      newAchievements
     };
   },
 
   parseScreenshot(): ScreenshotParseResponse {
     const parsedApps = [
-      { appOrDomain: 'tiktok.com', minutes: 48 },
+      { appOrDomain: 'youtube.com', minutes: 48 },
       { appOrDomain: 'instagram.com', minutes: 27 }
     ];
     const now = Date.now();

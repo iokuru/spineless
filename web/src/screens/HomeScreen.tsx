@@ -82,6 +82,8 @@ export function HomeScreen() {
       void qc.invalidateQueries({ queryKey: ['status'] });
       void qc.invalidateQueries({ queryKey: ['stats'] });
       void qc.invalidateQueries({ queryKey: ['ledger'] });
+      void qc.invalidateQueries({ queryKey: ['museum'] });
+      void qc.invalidateQueries({ queryKey: ['me'] });
     }
   });
 
