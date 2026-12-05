@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
+import { PixelCosmeticIcon } from '../components/PixelCactusMini';
 import { PixelConfetti } from '../components/PixelConfetti';
 import { sfx } from '../lib/sound';
 
@@ -47,14 +48,15 @@ export function MuseumScreen() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
           {cosmetics.map((cos) => (
             <div
               key={cos.id}
-              className={`border-2 border-[#161616] p-3 flex flex-col justify-between gap-2 ${
+              className={`border-2 border-[#161616] p-3 flex flex-col justify-between gap-2 text-center ${
                 cos.unlocked ? 'bg-[#FAF0D4]' : 'bg-[#D9B675] opacity-70'
               }`}
             >
+              <PixelCosmeticIcon cosmeticId={cos.id} />
               <div>
                 <div className="font-pixel text-xs">{cos.name}</div>
                 <div className="text-sm text-[#8C7A6B]">Slot: {cos.slot}</div>

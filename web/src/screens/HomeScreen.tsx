@@ -4,6 +4,7 @@ import { apiClient } from '../api/client';
 import { AuraBar } from '../components/AuraBar';
 import { PixelStage } from '../components/PixelStage';
 import { ScrollOdometer } from '../components/ScrollOdometer';
+import { getSeasonMeta, type SeasonId } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 const MOOD_COLORS = {
@@ -13,11 +14,23 @@ const MOOD_COLORS = {
   terminally_online: 'bg-[#FF4F8B] text-[#FFF8E7]'
 } as const;
 
+const INDIA_DOMAINS = [
+  'instagram.com',
+  'youtube.com',
+  'mojapp.in',
+  'sharechat.com',
+  'snapchat.com',
+  'x.com',
+  'reddit.com',
+  'jiocinema.com'
+];
+
 export function HomeScreen() {
   const qc = useQueryClient();
   const [explainPlain, setExplainPlain] = useState(false);
-  const [logDomain, setLogDomain] = useState('tiktok.com');
+  const [logDomain, setLogDomain] = useState('instagram.com');
   const [logMinutes, setLogMinutes] = useState(30);
+  const [seasonOverride, setSeasonOverride] = useState<SeasonId | 'auto'>('auto');
   const [notice, setNotice] = useState<string | null>(null);
 
   const statusQuery = useQuery({
@@ -82,12 +95,13 @@ export function HomeScreen() {
   }
 
   const snap = statusQuery.data;
+  const activeSeason = getSeasonMeta(seasonOverride);
 
   return (
     <div className="space-y-4">
       <div className="pixel-panel p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className={`font-pixel text-xs px-2.5 py-1 border-2 border-[#161616] ${MOOD_COLORS[snap.mood]}`}
               data-testid="mood-badge"
@@ -97,6 +111,23 @@ export function HomeScreen() {
             <span className="font-pixel text-xs px-2 py-1 bg-[#FAF0D4] border-2 border-[#161616]">
               Streak: {snap.streakDays}d
             </span>
+            <select
+              aria-label="Season theme"
+              value={seasonOverride}
+              onChange={(e) => {
+                sfx.click();
+                setSeasonOverride(e.target.value as SeasonId | 'auto');
+              }}
+              className="font-pixel text-[11px] px-2 py-1 bg-[#2B2D5E] text-[#6EE7F9] border-2 border-[#161616]"
+              data-testid="season-select"
+            >
+              <option value="auto">Auto ({activeSeason.label})</option>
+              <option value="winter">Winter Snow</option>
+              <option value="spring">Spring Bloom</option>
+              <option value="summer">Summer Heat</option>
+              <option value="monsoon">Monsoon Rain</option>
+              <option value="festive">Festive Lights</option>
+            </select>
           </div>
           <span className="font-pixel text-xs text-[#8C7A6B]">
             Today: {snap.doomMinutesToday}m / {snap.dailyBudgetMinutes}m
@@ -108,6 +139,7 @@ export function HomeScreen() {
           timeOfDay={snap.timeOfDay}
           owlVisible={snap.owlVisible}
           equippedCosmetic={snap.equippedCosmetic}
+          seasonOverride={seasonOverride}
         />
 
         <div className="bg-[#FAF0D4] border-2 border-[#161616] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -143,10 +175,11 @@ export function HomeScreen() {
               onChange={(e) => setLogDomain(e.target.value)}
               className="border-2 border-[#161616] bg-[#FFF8E7] px-2 py-1 text-lg"
             >
-              <option value="tiktok.com">tiktok.com</option>
-              <option value="instagram.com">instagram.com</option>
-              <option value="youtube.com">youtube.com</option>
-              <option value="reddit.com">reddit.com</option>
+              {INDIA_DOMAINS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
             </select>
             <input
               type="number"
@@ -170,9 +203,9 @@ export function HomeScreen() {
         </div>
 
         <div className="pixel-panel p-4 space-y-3">
-          <h3 className="font-pixel text-xs uppercase">iOS Screen Time Upload</h3>
+          <h3 className="font-pixel text-xs uppercase">Screen Time Screenshot</h3>
           <p className="text-base text-[#8C7A6B]">
-            Upload a Screen Time screenshot to import app durations.
+            Upload a phone Screen Time screenshot to import app durations.
           </p>
           <label className="pixel-btn inline-block px-3 py-1.5 bg-[#2B2D5E] text-[#6EE7F9]">
             {screenshotMutation.isPending ? 'Parsing...' : 'Upload Screenshot'}
