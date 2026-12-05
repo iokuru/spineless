@@ -179,7 +179,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
                 sfx.click();
                 setIntensity(lvl);
               }}
-              className={`pixel-btn py-2 px-2 text-xs ${
+              className={`pixel-btn py-2 px-1.5 text-[9px] sm:text-xs leading-tight break-words ${
                 intensity === lvl ? 'bg-[#6EE7F9] text-[#161616]' : 'bg-[#181A3B] text-[#FAF0D4]'
               }`}
             >
