@@ -4,14 +4,12 @@
 @layer base {
   :root {
     --font-arcade: 'Press Start 2P', 'Silkscreen', monospace;
-    --cursor-default: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA9UlEQVR4Ae3BwY0DIRBFwdeIGOBGCp1/GKTAjZ8EC5IPlrXWjj1jc9kqSykN7kgyviiwWeSmt8qSiw8mScYXBDaLPOitsuTig0mS8UGBzSJP9FZZcvHBJMn4gMBmkT/0Vlly8cEkybhQYLPIQb1Vllx8MEkyLhDYLPKi3ipLLj6YJBknBDaLvKm3ypKLDyZJxhsCm0VO6q2y5OKDSZLxgsBmkYNycT4hsFnkiVycpbfKPUnGhQKbRR7k4iySjCkXH0y9VZZcfDBJMi4Q2Cxyk4uzSDK+KLCZcVBKaTD1VllycRZJxgmBzYyDUkqDX0gyTgj82+wHb19ZzD804mEAAAAASUVORK5CYII=") 2 2, auto;
-    --cursor-pointer: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABLklEQVR4Ae3BMW4bMRBA0c/xnmHY8Qo8l0sX7qNegMoIbnMiXoEdp2fNkICLhWArayfCNHkv8EWqOtgxs8BfEJwFDlLVwdRqYS+mzGJmgW8QnAnOBGeCM8HZxj+iqoM7zCzwAcHZxg1VHeyYWeCAVgt7MWWWVgvvBlNMmcXMApPgbOOdqg6mVgt7MeXBHa0WPtJq4QjBmfAHrRZaLTyK4CxwQ1UHU6uFI2LKLK0WlpgyS6uFJabM0mphiSmzmFlgEpxt3DCzwBRTHkytFh5JcCY4E5xtfMLMAlNMeTC1WngEwVngIFUdTK0WviOmzGJmgR3B2RMH9d5PvffTz7dfP86XK68vz9wTU+Z8ufL68sxyvlxZeu8ndgRngS9S1cEBZhaYVHWwY2aBHeE/Z78B+1ZtvCNc7CoAAAAASUVORK5CYII=") 14 0, pointer;
+    --cursor-pointer: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAzElEQVRYR+2X0Q6AIAhF5f8/2jYXZkwEjNSVvVUjDpcrGgT7FUkI2D9xRfQETwNIiWO85wfINfQUEyxBG2ArsLwC0jioGt5zFcwF4OYDPi/mBYKm4t0U8ATgRm3ThFoAqkhNgWkA0jJLvaOVSs7j3qMnSgXWBMiWPXe94QqMBMBc1VZIvaTu5u5pQewq0EqNZvIEMCmxAawK0DNkay9QmfFNAJUXfgGgUkLaE7j/h8fnASkxHTz0DGIBMCnBeeM7AArpUd3mz2x3C7wADglA8BcWMZhZAAAAAElFTkSuQmCC") 14 0, pointer;
   }
 
   html {
     -webkit-font-smoothing: none;
     -moz-osx-font-smoothing: unset;
-    cursor: var(--cursor-default);
   }
 
   body {
@@ -29,7 +27,6 @@
     line-height: 1.3;
     margin: 0;
     image-rendering: pixelated;
-    cursor: var(--cursor-default);
   }
 
   a,
