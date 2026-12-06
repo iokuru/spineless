@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Mood, TimeOfDay } from '../api/types';
-import { getSeasonMeta, type SeasonId } from '../lib/seasons';
+import { getSeasonMeta, resolveSeasonSky, type SeasonId } from '../lib/seasons';
 
 const MOOD_ROW: Record<Mood, number> = {
   locked_in: 0,
@@ -21,7 +21,11 @@ const ACCESSORY_COL: Record<string, number> = {
   earbuds: 1,
   flower_crown: 2,
   tumbler_pot: 3,
-  santa_hat: 4
+  santa_hat: 4,
+  rain_umbrella: 5,
+  sun_hat: 6,
+  knit_beanie: 7,
+  party_crown: 8
 };
 
 const PARTICLES = Array.from({ length: 16 }, (_, idx) => ({
@@ -68,21 +72,22 @@ export function PixelStage({
 
   const spritePx = 32 * scale;
   const cactusSheetPx = 128 * scale;
-  const accSheetW = 160 * scale;
+  const accSheetW = 288 * scale;
   const cactusRow = MOOD_ROW[mood];
-  const bgRow = BG_ROW[timeOfDay];
 
   const bgScale = 3;
   const bgW = 160 * bgScale;
   const bgH = 96 * bgScale;
   const season = getSeasonMeta(seasonOverride, new Date(seasonTick));
+  const resolvedTimeOfDay = resolveSeasonSky(season.id, timeOfDay, owlVisible);
+  const bgRow = BG_ROW[resolvedTimeOfDay];
 
   const seasonalAccessory: Record<SeasonId, string> = {
     winter: 'santa_hat',
     spring: 'flower_crown',
-    summer: 'cowboy_hat',
-    monsoon: 'earbuds',
-    festive: 'flower_crown'
+    summer: 'sun_hat',
+    monsoon: 'rain_umbrella',
+    festive: 'party_crown'
   };
   const resolvedCosmetic =
     !equippedCosmetic || equippedCosmetic === 'santa_hat'
@@ -210,7 +215,7 @@ export function PixelStage({
           />
         ))}
 
-      {owlVisible && (
+      {owlVisible && resolvedTimeOfDay === 'night' && (
         <div
           aria-label="3 AM owl"
           className="pixel-sprite absolute top-6 left-7"

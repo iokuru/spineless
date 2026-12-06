@@ -1,3 +1,5 @@
+import type { TimeOfDay } from '../api/types';
+
 export type SeasonId = 'winter' | 'spring' | 'summer' | 'monsoon' | 'festive';
 
 interface SeasonMeta {
@@ -16,6 +18,28 @@ const SEASON_META: Record<SeasonId, Omit<SeasonMeta, 'isNewYearWindow'>> = {
   monsoon: { id: 'monsoon', label: 'Monsoon Rain', row: 3 },
   festive: { id: 'festive', label: 'Festive Lights', row: 4 }
 };
+
+export function detectTimeOfDay(now: Date = new Date()): TimeOfDay {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 20) return 'dusk';
+  return 'night';
+}
+
+export function resolveSeasonSky(
+  seasonId: SeasonId,
+  actualTimeOfDay: TimeOfDay,
+  owlVisible: boolean
+): TimeOfDay {
+  if (owlVisible) return 'night';
+  if (seasonId === 'summer') return 'day';
+  if (seasonId === 'spring') {
+    return actualTimeOfDay === 'day' ? 'day' : 'morning';
+  }
+  if (seasonId === 'monsoon') return 'dusk';
+  return actualTimeOfDay;
+}
 
 export function detectSeason(now: Date = new Date()): SeasonId {
   const m = now.getMonth() + 1;
