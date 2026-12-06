@@ -1,4 +1,5 @@
 import lexiconData from '../../../lexicon/lexicon.json';
+import { buildCoachReply } from './chatCoach';
 import type {
   AuraLedgerResponse,
   AuthResponse,
@@ -407,9 +408,15 @@ export const demoAdapter = {
     };
     s.messages.push(userMsg);
 
-    const phrases = lexiconData.chat_phrases[snap.mood][s.user.slangIntensity as SlangIntensity];
-    const base = phrases[(content.length + snap.doomMinutesToday) % phrases.length] ?? 'Put the phone down.';
-    const reply = `${base} (${snap.doomMinutesToday}m / ${snap.dailyBudgetMinutes}m budget, ${Math.round(snap.scrollMetersToday)}m scrolled)`;
+    const topApp = s.topApps[0]?.appOrDomain ?? 'instagram.com';
+    const coach = buildCoachReply({
+      prompt: content,
+      snap,
+      topApp,
+      intensity: s.user.slangIntensity as SlangIntensity,
+      history: s.messages
+    });
+    const reply = coach.content;
 
     for (const part of reply.split(' ')) {
       onDelta(`${part} `);
@@ -420,7 +427,7 @@ export const demoAdapter = {
       id: `c-${Date.now() + 1}`,
       role: 'cactus',
       content: reply,
-      plainEnglish: `${snap.plainEnglish} Today: ${snap.doomMinutesToday} of ${snap.dailyBudgetMinutes} minutes used.`,
+      plainEnglish: coach.plainEnglish,
       createdAt: new Date().toISOString()
     };
     s.messages.push(cactusMsg);
