@@ -102,4 +102,10 @@ cd android && ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug
 - [Architecture](docs/architecture.md)
 - [Design System](docs/design-system.md)
 
+## License & Copyright
+
+Copyright (c) 2026 Krishna Katiyar. All Rights Reserved.
+
+See [LICENSE](LICENSE) for full terms. No part of this codebase, artwork, sprite sheet set, or copy may be copied, redistributed, or used to build derivative works without explicit written permission from the author.
+
 Keep your focus, protect your Aura Bar, and keep the cactus locked in.
