@@ -93,9 +93,9 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 	}{
 		{-6, 145, 290.5, 42, 0, "cooked", -25, "instagram.com"},
 		{-5, 88, 175.0, 31, 0, "mid", -15, "youtube.com"},
-		{-4, 42, 84.0, 18, 0, "locked_in", 50, "mojapp.in"},
+		{-4, 42, 84.0, 18, 0, "locked_in", 50, "reddit.com"},
 		{-3, 210, 412.2, 55, 22, "terminally_online", -35, "instagram.com"},
-		{-2, 48, 92.4, 21, 0, "locked_in", 60, "sharechat.com"},
+		{-2, 48, 92.4, 21, 0, "locked_in", 60, "discord.com"},
 		{-1, 39, 76.8, 17, 0, "locked_in", 70, "youtube.com"},
 		{0, 35, 64.0, 15, 0, "locked_in", 0, "instagram.com"},
 	}
