@@ -2,6 +2,8 @@
   "name": "spineless-extension",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Krishna Katiyar",
   "type": "module",
   "scripts": {
     "codegen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.ts",
