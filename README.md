@@ -1,22 +1,26 @@
 # Spineless
 
-A satirical pixel-art cactus that tracks how much you doomscroll.
+A playful pixel-art desert cactus companion that turns daily screen time and doomscroll distance into live retro game feedback.
+
+Try the live web app at **[spineless-eight.vercel.app](https://spineless-eight.vercel.app/)**.
 
 ![Spineless Home Locked In](docs/screenshots/home-locked-in.png)
 
-## The Story
+## Why Spineless
 
-Screen time trackers usually hide behind polite pastel pie charts you ignore after two days. Spineless replaces polite charts with a potted desert cactus that holds you accountable in real time. Stay under your daily doom budget and it wears sunglasses in a cowboy hat. Burn two hours on vertical video and it sweats with spiral eyes. Scroll past 2 AM and a nocturnal desert owl joins a floating skull over your pot while your fighting-game Aura Bar takes visible damage.
+Most screen-time tools bury daily usage in static charts that are easy to ignore. Spineless puts a living desert cactus right in your corner so every healthy focus streak and late-night feed binge changes the world around it. Stay inside your daily budget and your cactus grooves under bright desert skies. Burn through two hours of vertical video and the sky darkens, your cactus sweats in spirals, the nocturnal owl arrives after midnight, and your HP-style Aura Bar drops in real time.
 
-## Features
+## Highlights
 
-- **Four Reactive Moods**: `Locked In`, `Mid`, `Cooked`, and `Terminally Online`, driven by your daily budget, single-session length, and local-time late-night windows (`02:00` to `05:00`).
-- **Real Telemetry Sources**: Chrome Manifest V3 extension measuring scroll distance in meters and domain time, Android app using `UsageStatsManager` with Room offline queueing and WorkManager sync, plus iOS Screen Time screenshot upload parsing.
-- **Arcade Scroll Odometer & Aura Bar**: Mechanical meter counter and segmented HP-style aura meter backed by an append-only PostgreSQL ledger.
-- **Weekly Thermal Receipts**: Background River jobs compile top offenders, peak scrolling hours, and roast verdicts rendered on serrated thermal-printer paper.
-- **Context-Aware Cactus Chat**: Streaming SSE chat via Gemini with live screen-time stats, configurable slang intensity (`Normal`, `Cooked`, `Fully Brainrot`), and an `"Explain this, I'm old"` plain-English toggle.
-- **Museum, Cosmetics, and Friends**: Unlock achievements and pixel accessories (`cowboy_hat`, `earbuds`, `flower_crown`, `tumbler_pot`), compare Aura Rankings on a Redis-backed leaderboard, and send friend emotes (`water`, `bonk`, `grass`, `skull`).
-- **Android Home-Screen Widget**: Jetpack Glance widget displaying live mood, daily minutes, and aura balance.
+- **Four Live Cactus Moods**: Transitions between `Locked In`, `Mid`, `Cooked`, and `Terminally Online` based on your daily doom budget, single-session length, and late-night activity (`02:00` to `05:00`).
+- **Dynamic Day/Night & Seasonal World**: Automatically shifts skies between `Morning`, `Day`, `Dusk`, and `Night` (crescent moon and flying owl appear strictly at night), while cycling seasonal landscapes (`Winter`, `Spring`, `Summer`, `Monsoon`, `Festive`) paired with seasonal gear.
+- **Interactive 2D Museum & Wardrobe**: Walk around a tile-based pixel gallery with WASD, arrow keys, or clicks to inspect achievements and equip 9 pixel accessories including `Desert Cowboy Hat`, `Straw Sun Hat`, `Cozy Knit Beanie`, `Festive Gold Crown`, `Monsoon Umbrella`, `Bloom Crown`, `Winter Santa Hat`, `Wired Earbuds`, and `Forty Ounce Tumbler Pot`.
+- **Cross-Platform Telemetry**:
+  - **Chrome Extension (MV3)** tracking scroll distance in meters and active feed duration across Instagram, YouTube, Reddit, Discord, Snapchat, and X.
+  - **Android App (Compose + Room + WorkManager + Glance)** syncing app usage via `UsageStatsManager` with offline queueing and a home-screen widget.
+  - **Screen Time Screenshot Parser** in the web client for importing mobile durations without installing a phone tracker.
+- **Arcade Odometer, Thermal Receipts & AI Chat**: Mechanical scroll-distance counter, append-only PostgreSQL aura ledger, printable serrated thermal-paper weekly summaries, and streaming SSE Gemini chat with configurable tone and a plain-English toggle.
+- **Quick-Start Guide & Custom Pixel Cursor**: Built-in `? Guide` modal alongside the login onboarding overview so new users can inspect every tab and start tracking in seconds.
 
 ## Screenshots
 
@@ -28,14 +32,14 @@ Screen time trackers usually hide behind polite pastel pie charts you ignore aft
 | --- | --- |
 | ![Cactus Chat](docs/screenshots/chat.png) | ![Leaderboard](docs/screenshots/leaderboard.png) |
 
-## Demo Mode
+## Zero-Config Demo Mode
 
-Spineless ships with a zero-configuration demo mode:
+Spineless works out of the box with zero setup:
 
-- **Full Stack (`docker compose up`)**: Seeds a demo account (`@cactus_enjoyer`), seven days of usage history, three friends, aura ledger entries, unlocked cosmetics, chat messages, and a weekly receipt with zero API keys required. When `GEMINI_API_KEY` is unset, chat streaming, receipts generation, and screenshot parsing run deterministically from `lexicon/lexicon.json`.
-- **Static Web Demo**: When deployed without a backend (`VITE_STATIC_DEMO=true` or when the API is unreachable), the web client runs against an interactive `localStorage` demo adapter.
+- **Full Stack (`docker compose up --build`)**: Seeds `@cactus_enjoyer`, seven days of multi-platform usage history, friends, aura ledger entries, unlocked hats and umbrella gear, chat threads, and weekly receipts with zero external keys needed. When `GEMINI_API_KEY` is unset, chat streaming, receipts, and screenshot imports run deterministically from `lexicon/lexicon.json`.
+- **Browser Preview (`spineless-eight.vercel.app`)**: When no API server is attached (`VITE_STATIC_DEMO=true` or offline fallback), the React app runs an interactive `localStorage` simulation preserving full state across sessions.
 
-## Architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
@@ -58,37 +62,37 @@ flowchart LR
 | API | Go, chi, pgx, sqlc, goose, River, Redis, slog, Sentry, OpenTelemetry |
 | Contract | OpenAPI 3.0.3 (`oapi-codegen`, `openapi-typescript`, `openapi-generator`) |
 | Database | PostgreSQL 16 (monthly range-partitioned `usage_events`, append-only `aura_ledger`) |
-| AI | Google GenAI Go SDK (`gemini-2.5-flash`) with scripted lexicon fallbacks |
-| Web | React, TypeScript, Vite, TanStack Query, Tailwind CSS, Framer Motion, Vitest, Playwright |
-| Extension | TypeScript, Chrome Manifest V3, Vite |
+| AI | Google GenAI Go SDK (`gemini-2.5-flash`) with deterministic lexicon fallbacks |
+| Web | React 19, TypeScript, Vite, TanStack Query, Tailwind CSS, Framer Motion, Vitest, Playwright |
+| Extension | TypeScript, Chrome Manifest V3, Vite, Vitest |
 | Android | Kotlin, Jetpack Compose, Hilt, Room, WorkManager, UsageStatsManager, Jetpack Glance, DataStore |
 | Design | Style Dictionary (`design/tokens.json` -> CSS + `Color.kt`), `pngjs` pixel sprite generator |
 
-## Design System
+## Design & Sprite Pipeline
 
-All colors and typography originate from [`design/tokens.json`](design/tokens.json). A 16-color desert-and-neon palette, `2px` ink borders, `2px` press bevel buttons, Bayer 4x4 ordered dithering, and `32x32` programmatic pixel sprite sheets keep Web (`image-rendering: pixelated`) and Android (`FilterQuality.None` on `Canvas`) consistent.
+All colors, typography, and pixel assets generate deterministically from [`design/tokens.json`](design/tokens.json) and [`design/generate-sprites.mjs`](design/generate-sprites.mjs). A compact 16-color desert palette, `2px` ink outlines, Bayer 4x4 ordered dithering, and shared PNG sprite sheets keep the Web Canvas (`image-rendering: pixelated`) and Android Jetpack Compose (`FilterQuality.None`) pixel-identical across every screen.
 
-## Privacy
+## Privacy First
 
-Spineless stores only app package names or domains, timestamps, session durations, and scroll distance in meters. It never inspects, captures, or stores page content, URLs, messages, or feed items. You select which apps and domains count as doom scrolling during onboarding and in settings.
+Spineless records only user-selected app package names or domains, timestamps, session durations, and aggregate scroll meters. Page contents, feed posts, messages, and private browsing URLs are never inspected or stored.
 
 ## Getting Started
 
-Start the database, Redis, Go API, and web client with one command:
+Run PostgreSQL, Redis, migrations, Go API, and the web client together:
 
 ```bash
 docker compose up --build
 ```
 
-Then open [http://localhost:5173](http://localhost:5173) and click **Enter Demo Mode**.
+Open [http://localhost:5173](http://localhost:5173) and choose **Enter Demo Mode** or click **? Guide** for a walkthrough.
 
-To develop components individually:
+Run each workspace independently for development:
 
 ```bash
 cd design && npm install && npm run build && npm test
-cd api && go test -race ./...
-cd web && npm install && npm run lint && npm test
-cd extension && npm install && npm run lint && npm test
+cd api && go vet ./... && go test -race ./...
+cd web && npm install && npm run lint && npm run build && npm test && npm run test:e2e
+cd extension && npm install && npm run lint && npm run build && npm test
 cd android && ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug
 ```
 
@@ -97,3 +101,5 @@ cd android && ./gradlew ktlintCheck detekt lint testDebugUnitTest assembleDebug
 - [Product Rules](docs/product-rules.md)
 - [Architecture](docs/architecture.md)
 - [Design System](docs/design-system.md)
+
+Keep your focus, protect your Aura Bar, and keep the cactus locked in.
