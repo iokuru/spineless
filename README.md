@@ -13,7 +13,7 @@ Most screen-time tools bury daily usage in static charts that are easy to ignore
 ## Highlights
 
 - **Four Live Cactus Moods**: Transitions between `Locked In`, `Mid`, `Cooked`, and `Terminally Online` based on your daily doom budget, single-session length, and late-night activity (`02:00` to `05:00`).
-- **Dynamic Day/Night & Seasonal World**: Automatically shifts skies between `Morning`, `Day`, `Dusk`, and `Night` (crescent moon and flying owl appear strictly at night), while cycling seasonal landscapes (`Winter`, `Spring`, `Summer`, `Monsoon`, `Festive`) paired with seasonal gear.
+- **Dynamic Day/Night & Yearlong Seasonal World**: Automatically shifts skies between `Morning`, `Day`, `Dusk`, and `Night` (crescent moon and flying owl appear strictly at night), while following the calendar year across `Winter` (Dec-Jan), `Spring` (Feb-Apr), `Summer` (May-Jun), `Monsoon` (Jul-Sep), and `Festive` (Oct-Nov) scenes with season-matched gear.
 - **Interactive 2D Museum & Wardrobe**: Walk around a tile-based pixel gallery with WASD, arrow keys, or clicks to inspect achievements and equip 9 pixel accessories including `Desert Cowboy Hat`, `Straw Sun Hat`, `Cozy Knit Beanie`, `Festive Gold Crown`, `Monsoon Umbrella`, `Bloom Crown`, `Winter Santa Hat`, `Wired Earbuds`, and `Forty Ounce Tumbler Pot`.
 - **Cross-Platform Telemetry**:
   - **Chrome Extension (MV3)** tracking scroll distance in meters and active feed duration across Instagram, YouTube, Reddit, Discord, Snapchat, and X.
