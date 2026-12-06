@@ -12,7 +12,11 @@ const ACCESSORY_COL: Record<string, number> = {
   earbuds: 1,
   flower_crown: 2,
   tumbler_pot: 3,
-  santa_hat: 4
+  santa_hat: 4,
+  rain_umbrella: 5,
+  sun_hat: 6,
+  knit_beanie: 7,
+  party_crown: 8
 };
 
 export function PixelCactusMini({ mood }: { mood: Mood }) {
@@ -51,7 +55,7 @@ export function PixelCosmeticIcon({
         height: `${size}px`,
         backgroundImage: 'url(/sprites/accessories.png)',
         backgroundRepeat: 'no-repeat',
-        backgroundSize: `${160 * scale}px ${size}px`,
+        backgroundSize: `${288 * scale}px ${size}px`,
         backgroundPosition: `-${col * size}px 0px`
       }}
     />

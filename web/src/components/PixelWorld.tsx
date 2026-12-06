@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import type { Mood, MuseumResponse } from '../api/types';
-import { getSeasonMeta } from '../lib/seasons';
+import { detectTimeOfDay, getSeasonMeta, resolveSeasonSky } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 import { PixelCactusMini, PixelCosmeticIcon } from './PixelCactusMini';
 import { PixelIcon } from './PixelIcons';
@@ -54,12 +54,18 @@ export function PixelWorld({
   }, []);
 
   const season = getSeasonMeta('auto', new Date(seasonTick));
+  const bgRowMap = { morning: 0, day: 1, dusk: 2, night: 3 } as const;
+  const worldSky = resolveSeasonSky(season.id, detectTimeOfDay(new Date(seasonTick)), false);
+  const worldBgY = bgRowMap[worldSky] * 204;
+
+  const cosSlice = cosmetics.slice(0, 8);
+  const cosGap = cosSlice.length > 1 ? 560 / (cosSlice.length - 1) : 0;
 
   const stands: InspectItem[] = [
-    ...cosmetics.slice(0, 5).map((item, idx) => ({
+    ...cosSlice.map((item, idx) => ({
       kind: 'cosmetic' as const,
       item,
-      x: 84 + idx * 128,
+      x: Math.round(60 + idx * cosGap),
       y: 122
     })),
     ...achievements.slice(0, 4).map((item, idx) => ({
@@ -170,7 +176,7 @@ export function PixelWorld({
             style={{
               backgroundImage: 'url(/sprites/seasons.png), url(/sprites/backgrounds.png)',
               backgroundSize: '680px 1020px, 680px 816px',
-              backgroundPosition: `0px -${season.row * 204}px, 0px -612px`,
+              backgroundPosition: `0px -${season.row * 204}px, 0px -${worldBgY}px`,
               opacity: 0.9
             }}
           />
