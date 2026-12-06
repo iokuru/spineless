@@ -119,15 +119,15 @@ export function SocialScreen() {
           {rankings.map((row) => (
             <div
               key={row.userId}
-              className={`pixel-subpanel flex flex-wrap items-center justify-between gap-2 p-2.5 ${
+              className={`pixel-subpanel flex items-center justify-between gap-2 p-2.5 ${
                 row.isSelf ? 'border-[#F4C430]' : ''
               }`}
             >
-              <div className="flex items-center gap-3">
-                <span className="font-pixel text-sm w-7 text-[#F4C430]">#{row.rank}</span>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="font-pixel text-sm w-7 shrink-0 text-[#F4C430]">#{row.rank}</span>
                 <PixelCactusMini mood={row.mood} />
-                <div>
-                  <div className="font-pixel text-xs text-[#FFF8E7]">
+                <div className="min-w-0">
+                  <div className="font-pixel text-xs text-[#FFF8E7] truncate">
                     {row.displayName} (@{row.handle})
                   </div>
                   <div className="text-sm text-[#F2D7A0]">
@@ -135,7 +135,9 @@ export function SocialScreen() {
                   </div>
                 </div>
               </div>
-              <span className="font-pixel text-sm text-[#6BC25F]">{row.auraBalance} AURA</span>
+              <span className="font-pixel text-xs sm:text-sm text-[#6BC25F] shrink-0">
+                {row.auraBalance} AURA
+              </span>
             </div>
           ))}
         </div>
