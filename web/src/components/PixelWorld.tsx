@@ -44,18 +44,19 @@ export function PixelWorld({
   const [moving, setMoving] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
   const [selected, setSelected] = useState<InspectItem | null>(null);
-  const [seasonTick, setSeasonTick] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setSeasonTick(Date.now());
-    }, 12_000);
+      setNowMs(Date.now());
+    }, 60_000);
     return () => window.clearInterval(id);
   }, []);
 
-  const season = getSeasonMeta('auto', new Date(seasonTick));
+  const now = new Date(nowMs);
+  const season = getSeasonMeta('auto', now);
   const bgRowMap = { morning: 0, day: 1, dusk: 2, night: 3 } as const;
-  const worldSky = resolveSeasonSky(season.id, detectTimeOfDay(new Date(seasonTick)), false);
+  const worldSky = resolveSeasonSky(season.id, detectTimeOfDay(now), false);
   const worldBgY = bgRowMap[worldSky] * 204;
 
   const cosSlice = cosmetics.slice(0, 8);

@@ -53,7 +53,7 @@ export function PixelStage({
   scale = 5
 }: PixelStageProps) {
   const [frame, setFrame] = useState(0);
-  const [seasonTick, setSeasonTick] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     const ms = mood === 'cooked' ? 180 : 260;
@@ -65,8 +65,8 @@ export function PixelStage({
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setSeasonTick(Date.now());
-    }, 12_000);
+      setNowMs(Date.now());
+    }, 60_000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -78,7 +78,7 @@ export function PixelStage({
   const bgScale = 3;
   const bgW = 160 * bgScale;
   const bgH = 96 * bgScale;
-  const season = getSeasonMeta(seasonOverride, new Date(seasonTick));
+  const season = getSeasonMeta(seasonOverride, new Date(nowMs));
   const resolvedTimeOfDay = resolveSeasonSky(season.id, timeOfDay, owlVisible);
   const bgRow = BG_ROW[resolvedTimeOfDay];
 
