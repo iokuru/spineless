@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { apiClient } from '../api/client';
 import { StarterGuideContent } from '../components/GuideModal';
 import { PixelStage } from '../components/PixelStage';
+import { detectTimeOfDay } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 interface LoginScreenProps {
@@ -60,7 +61,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
 
           <PixelStage
             mood="locked_in"
-            timeOfDay="night"
+            timeOfDay={detectTimeOfDay()}
             owlVisible={false}
             scale={4}
           />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { apiClient } from '../api/client';
 import type { SlangIntensity, UserProfile } from '../api/types';
 import { PixelStage } from '../components/PixelStage';
+import { detectTimeOfDay } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 const PRESET_DOMAINS = [
@@ -41,8 +42,17 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
   function randomizeIdentity() {
     sfx.click();
     const pick = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)] ?? 'Desert Cactus';
-    const gear = ['santa_hat', 'cowboy_hat', 'flower_crown', 'earbuds'];
-    const nextGear = gear[Math.floor(Math.random() * gear.length)] ?? 'santa_hat';
+    const gear = [
+      'santa_hat',
+      'cowboy_hat',
+      'flower_crown',
+      'rain_umbrella',
+      'sun_hat',
+      'knit_beanie',
+      'party_crown',
+      'earbuds'
+    ];
+    const nextGear = gear[Math.floor(Math.random() * gear.length)] ?? 'cowboy_hat';
     setDisplayName(pick);
     setPreviewCosmetic(nextGear);
   }
@@ -85,7 +95,7 @@ export function OnboardingScreen({ user, onComplete }: OnboardingScreenProps) {
       <div className="pixel-subpanel p-3 text-center space-y-2 border-[#6EE7F9]">
         <PixelStage
           mood="locked_in"
-          timeOfDay="night"
+          timeOfDay={detectTimeOfDay()}
           owlVisible={false}
           equippedCosmetic={previewCosmetic}
           scale={4}
