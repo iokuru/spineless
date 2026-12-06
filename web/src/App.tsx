@@ -130,8 +130,8 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
         ))}
 
       <header className="bg-[#181A3B] text-[#FFF8E7] border-b-4 border-[#8C7A6B] sticky top-0 z-40">
-        <div className="px-4 py-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen((v) => !v)}
@@ -140,14 +140,16 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
             >
               MENU
             </button>
-            <PixelCactusMini mood={mood} />
+            <div className="hidden sm:block">
+              <PixelCactusMini mood={mood} />
+            </div>
             <span className="font-pixel text-sm sm:text-base text-[#F4C430]">SPINELESS</span>
             <span className="hidden sm:inline-block font-pixel text-[10px] px-2 py-1 bg-[#2B2D5E] text-[#6EE7F9] border-2 border-[#161616]">
               {season.label.toUpperCase()}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 relative">
+          <div className="flex items-center gap-2 sm:gap-3 relative shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -155,10 +157,10 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
                 setBellOpen(false);
                 setGuideOpen(true);
               }}
-              className="px-2 py-1 bg-[#2B2D5E] border-2 border-[#161616] hover:border-[#6EE7F9] font-pixel text-[10px] text-[#6EE7F9]"
+              className="px-2 py-1 bg-[#2B2D5E] border-2 border-[#161616] hover:border-[#6EE7F9] font-pixel text-[10px] text-[#6EE7F9] whitespace-nowrap"
               aria-label="Open Guide"
             >
-              ? Guide
+              ?<span className="hidden sm:inline"> Guide</span>
             </button>
 
             <button
