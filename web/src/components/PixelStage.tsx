@@ -49,6 +49,7 @@ export function PixelStage({
   scale = 5
 }: PixelStageProps) {
   const [frame, setFrame] = useState(0);
+  const [seasonTick, setSeasonTick] = useState(() => Date.now());
 
   useEffect(() => {
     const ms = mood === 'cooked' ? 180 : 260;
@@ -57,6 +58,13 @@ export function PixelStage({
     }, ms);
     return () => window.clearInterval(id);
   }, [mood]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSeasonTick(Date.now());
+    }, 12_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const spritePx = 32 * scale;
   const cactusSheetPx = 128 * scale;
@@ -67,7 +75,7 @@ export function PixelStage({
   const bgScale = 3;
   const bgW = 160 * bgScale;
   const bgH = 96 * bgScale;
-  const season = getSeasonMeta(seasonOverride);
+  const season = getSeasonMeta(seasonOverride, new Date(seasonTick));
 
   const cosCol = equippedCosmetic ? ACCESSORY_COL[equippedCosmetic] : undefined;
 
@@ -153,6 +161,23 @@ export function PixelStage({
               backgroundColor: p.id % 2 === 0 ? '#FF4F8B' : '#F4C430',
               animationDelay: `${p.delaySec}s`,
               animationDuration: `${p.durSec * 1.2}s`
+            }}
+          />
+        ))}
+
+      {season.id === 'summer' &&
+        PARTICLES.slice(0, 10).map((p) => (
+          <div
+            key={p.id}
+            aria-hidden="true"
+            className="pixel-rise pointer-events-none absolute bottom-10"
+            style={{
+              left: `${p.leftPct}%`,
+              width: '4px',
+              height: '4px',
+              backgroundColor: p.id % 2 === 0 ? '#F4C430' : '#6BC25F',
+              animationDelay: `${p.delaySec * 0.7}s`,
+              animationDuration: `${p.durSec * 0.9}s`
             }}
           />
         ))}

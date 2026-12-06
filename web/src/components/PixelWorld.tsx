@@ -44,7 +44,16 @@ export function PixelWorld({
   const [moving, setMoving] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
   const [selected, setSelected] = useState<InspectItem | null>(null);
-  const season = getSeasonMeta('auto');
+  const [seasonTick, setSeasonTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSeasonTick(Date.now());
+    }, 12_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const season = getSeasonMeta('auto', new Date(seasonTick));
 
   const stands: InspectItem[] = [
     ...cosmetics.slice(0, 5).map((item, idx) => ({
