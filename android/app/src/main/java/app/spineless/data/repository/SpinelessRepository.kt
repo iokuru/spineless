@@ -212,12 +212,10 @@ class SpinelessRepository(
                 setOf(
                     "com.instagram.android",
                     "com.google.android.youtube",
-                    "com.snapchat.android",
-                    "in.mohalla.sharechat",
-                    "in.mohalla.video",
-                    "com.eterno.shortvideos",
-                    "com.twitter.android",
                     "com.reddit.frontpage",
+                    "com.discord",
+                    "com.snapchat.android",
+                    "com.twitter.android",
                 )
             val collected = collector.collectSince(sinceMs, nowMs, defaults)
             if (collected.isNotEmpty()) {
