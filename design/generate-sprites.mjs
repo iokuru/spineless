@@ -276,8 +276,20 @@ function generateCactusSheet() {
 }
 
 function generateAccessoriesSheet() {
-  const sheet = createCanvas(160, 32);
-  const items = ['cowboy_hat', 'earbuds', 'flower_crown', 'tumbler_pot', 'santa_hat'];
+  const sheet = createCanvas(288, 32);
+  const items = [
+    'cowboy_hat',
+    'earbuds',
+    'flower_crown',
+    'tumbler_pot',
+    'santa_hat',
+    'rain_umbrella',
+    'sun_hat',
+    'knit_beanie',
+    'party_crown'
+  ];
+  const brightRed = [214, 40, 40, 255];
+  const darkRed = [158, 22, 28, 255];
 
   // 0: cowboy_hat
   {
@@ -308,11 +320,15 @@ function generateAccessoriesSheet() {
   // 2: flower_crown
   {
     const ox = 64;
+    fillRect(sheet, ox + 10, 6, 12, 2, C.K);
     fillRect(sheet, ox + 11, 6, 10, 2, C.L);
+    fillRect(sheet, ox + 10, 4, 4, 4, C.K);
     fillRect(sheet, ox + 11, 5, 2, 2, C.W);
     setPixel(sheet, ox + 12, 6, C.Y);
+    fillRect(sheet, ox + 14, 3, 5, 4, C.K);
     fillRect(sheet, ox + 15, 4, 3, 3, C.Y);
     setPixel(sheet, ox + 16, 5, C.W);
+    fillRect(sheet, ox + 18, 4, 4, 4, C.K);
     fillRect(sheet, ox + 19, 5, 2, 2, C.W);
     setPixel(sheet, ox + 20, 6, C.Y);
   }
@@ -325,18 +341,94 @@ function generateAccessoriesSheet() {
   // 4: santa_hat
   {
     const ox = 128;
-    const hatRed = [214, 40, 40, 255];
-    const hatDark = [158, 22, 28, 255];
     fillRect(sheet, ox + 12, 2, 6, 1, C.K);
-    fillRect(sheet, ox + 12, 3, 6, 2, hatRed);
+    fillRect(sheet, ox + 12, 3, 6, 2, brightRed);
     fillRect(sheet, ox + 11, 4, 1, 2, C.K);
-    fillRect(sheet, ox + 11, 5, 8, 2, hatRed);
-    fillRect(sheet, ox + 17, 5, 2, 2, hatDark);
-    fillRect(sheet, ox + 18, 3, 3, 2, hatRed);
+    fillRect(sheet, ox + 11, 5, 8, 2, brightRed);
+    fillRect(sheet, ox + 17, 5, 2, 2, darkRed);
+    fillRect(sheet, ox + 18, 3, 3, 2, brightRed);
     fillRect(sheet, ox + 20, 4, 3, 3, C.C);
     fillRect(sheet, ox + 9, 6, 12, 1, C.K);
     fillRect(sheet, ox + 9, 7, 12, 2, C.C);
     fillRect(sheet, ox + 9, 9, 12, 1, C.K);
+  }
+
+  // 5: rain_umbrella (overhead colorful canopy held at right side)
+  {
+    const ox = 160;
+    // top finial tip
+    fillRect(sheet, ox + 15, 0, 2, 2, C.K);
+    setPixel(sheet, ox + 15, 0, C.Y);
+    // canopy outline & arched dome (x=4..27, y=1..6)
+    fillRect(sheet, ox + 10, 1, 12, 1, C.K);
+    fillRect(sheet, ox + 7, 2, 18, 1, C.K);
+    fillRect(sheet, ox + 5, 3, 22, 3, C.K);
+    // alternating bright panels inside canopy
+    fillRect(sheet, ox + 11, 2, 3, 3, brightRed);
+    fillRect(sheet, ox + 14, 2, 4, 3, C.Y);
+    fillRect(sheet, ox + 18, 2, 3, 3, C.P);
+    fillRect(sheet, ox + 6, 3, 5, 2, C.P);
+    fillRect(sheet, ox + 21, 3, 5, 2, brightRed);
+    fillRect(sheet, ox + 8, 2, 3, 2, C.P);
+    fillRect(sheet, ox + 21, 2, 3, 2, brightRed);
+    // scalloped bottom trim
+    for (let sx = 6; sx < 26; sx += 5) {
+      fillRect(sheet, ox + sx, 5, 4, 1, C.K);
+    }
+    // shaft down right shoulder with curved amber J-handle
+    fillRect(sheet, ox + 23, 5, 2, 12, C.K);
+    fillRect(sheet, ox + 24, 6, 1, 10, C.S);
+    fillRect(sheet, ox + 21, 15, 4, 3, C.K);
+    fillRect(sheet, ox + 22, 16, 2, 1, C.T);
+  }
+
+  // 6: sun_hat (wide woven summer straw sun hat with coral ribbon)
+  {
+    const ox = 192;
+    fillRect(sheet, ox + 10, 2, 12, 1, C.K);
+    fillRect(sheet, ox + 9, 3, 14, 4, C.K);
+    fillRect(sheet, ox + 10, 3, 12, 3, C.Y);
+    fillRect(sheet, ox + 10, 3, 4, 2, C.B);
+    fillRect(sheet, ox + 10, 5, 12, 1, brightRed);
+    setPixel(sheet, ox + 19, 5, C.P);
+    // extra wide sun brim
+    fillRect(sheet, ox + 4, 6, 24, 3, C.K);
+    fillRect(sheet, ox + 5, 7, 22, 1, C.Y);
+    fillRect(sheet, ox + 6, 7, 6, 1, C.B);
+    fillRect(sheet, ox + 3, 8, 3, 1, C.K);
+    fillRect(sheet, ox + 26, 8, 3, 1, C.K);
+  }
+
+  // 7: knit_beanie (cozy indigo-cyan ribbed beanie with pom)
+  {
+    const ox = 224;
+    fillRect(sheet, ox + 14, 1, 4, 3, C.K);
+    fillRect(sheet, ox + 15, 2, 2, 1, C.C);
+    fillRect(sheet, ox + 10, 3, 12, 4, C.K);
+    fillRect(sheet, ox + 11, 4, 10, 3, C.U);
+    fillRect(sheet, ox + 11, 5, 10, 1, C.W);
+    fillRect(sheet, ox + 9, 6, 14, 4, C.K);
+    fillRect(sheet, ox + 10, 7, 12, 2, C.P);
+    setPixel(sheet, ox + 12, 7, C.C);
+    setPixel(sheet, ox + 16, 7, C.C);
+    setPixel(sheet, ox + 20, 7, C.C);
+  }
+
+  // 8: party_crown (gold spiked royal festive crown with gems)
+  {
+    const ox = 256;
+    fillRect(sheet, ox + 9, 3, 3, 2, C.K);
+    fillRect(sheet, ox + 14, 2, 4, 3, C.K);
+    fillRect(sheet, ox + 20, 3, 3, 2, C.K);
+    fillRect(sheet, ox + 9, 4, 14, 5, C.K);
+    setPixel(sheet, ox + 10, 4, C.Y);
+    fillRect(sheet, ox + 15, 3, 2, 2, C.Y);
+    setPixel(sheet, ox + 21, 4, C.Y);
+    fillRect(sheet, ox + 10, 5, 12, 3, C.Y);
+    fillRect(sheet, ox + 10, 5, 3, 2, C.B);
+    setPixel(sheet, ox + 12, 6, brightRed);
+    setPixel(sheet, ox + 16, 6, C.P);
+    setPixel(sheet, ox + 19, 6, brightRed);
   }
 
   fs.writeFileSync(path.join(sheetsDir, 'accessories.png'), PNG.sync.write(sheet));
@@ -418,13 +510,48 @@ function drawSkyOwl(png, cx, cy) {
   setPixel(png, cx + 1, cy, C.Y);
 }
 
+function drawPixelSun(png, cx, cy, r = 6, withRays = true) {
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= r * r) {
+        setPixel(png, cx + dx, cy + dy, d2 <= (r - 2) * (r - 2) ? C.B : C.Y);
+      }
+    }
+  }
+  if (withRays) {
+    fillRect(png, cx - 1, cy - r - 3, 2, 2, C.Y);
+    fillRect(png, cx - 1, cy + r + 2, 2, 2, C.Y);
+    fillRect(png, cx - r - 3, cy - 1, 2, 2, C.Y);
+    fillRect(png, cx + r + 2, cy - 1, 2, 2, C.Y);
+    setPixel(png, cx - r - 1, cy - r - 1, C.B);
+    setPixel(png, cx + r + 1, cy - r - 1, C.B);
+    setPixel(png, cx - r - 1, cy + r + 1, C.B);
+    setPixel(png, cx + r + 1, cy + r + 1, C.B);
+  }
+}
+
+function drawSkyCloud(png, cx, cy, w, tint = C.C, topTint = C.C) {
+  fillRect(png, cx, cy, w, 6, C.K);
+  fillRect(png, cx + 4, cy - 3, w - 8, 3, C.K);
+  fillRect(png, cx + 1, cy + 1, w - 2, 4, tint);
+  fillRect(png, cx + 5, cy - 2, w - 10, 4, topTint);
+}
+
+function drawDayBird(png, cx, cy) {
+  fillRect(png, cx - 3, cy - 1, 2, 1, C.K);
+  fillRect(png, cx + 2, cy - 1, 2, 1, C.K);
+  fillRect(png, cx - 1, cy, 3, 1, C.K);
+  setPixel(png, cx, cy, C.C);
+}
+
 function generateBackgroundsSheet() {
   const sheet = createCanvas(160, 384);
   const scenes = [
-    { name: 'morning', skyTop: C.U, skyBot: C.R, mesa: C.U, dune: C.N, owl: true },
-    { name: 'day', skyTop: C.U, skyBot: C.N, mesa: C.R, dune: C.U, owl: false },
-    { name: 'dusk', skyTop: C.N, skyBot: C.R, mesa: C.U, dune: C.N, owl: true },
-    { name: 'night', skyTop: C.N, skyBot: C.U, mesa: C.N, dune: C.U, owl: true }
+    { name: 'morning', skyTop: C.U, skyBot: C.T, mesa: C.R, dune: C.A },
+    { name: 'day', skyTop: [52, 88, 152, 255], skyBot: [92, 134, 186, 255], mesa: C.R, dune: C.T },
+    { name: 'dusk', skyTop: C.N, skyBot: C.R, mesa: C.U, dune: C.N },
+    { name: 'night', skyTop: C.N, skyBot: C.U, mesa: C.N, dune: C.U }
   ];
 
   scenes.forEach((scene, idx) => {
@@ -433,13 +560,27 @@ function generateBackgroundsSheet() {
     drawDitherBand(sheet, oy + 36, 12, scene.skyTop, scene.skyBot, 0.5);
     fillRect(sheet, 0, oy + 48, 160, 28, scene.skyBot);
 
-    const stars = [[18, 12], [44, 24], [76, 10], [104, 18], [142, 9], [95, 28], [28, 30], [64, 21]];
-    for (const [sx, sy] of stars) {
-      setPixel(sheet, sx, oy + sy, (sx + sy) % 3 === 0 ? C.P : C.C);
-    }
-    drawCrescentMoon(sheet, 128, oy + 19, 6, 2.8, -2.0, 5.0);
-    if (scene.owl) {
+    if (scene.name === 'night') {
+      const stars = [[18, 12], [44, 24], [76, 10], [104, 18], [142, 9], [95, 28], [28, 30], [64, 21]];
+      for (const [sx, sy] of stars) {
+        setPixel(sheet, sx, oy + sy, (sx + sy) % 3 === 0 ? C.P : C.C);
+      }
+      drawCrescentMoon(sheet, 128, oy + 19, 6, 2.8, -2.0, 5.0);
       drawSkyOwl(sheet, 36, oy + 16);
+    } else if (scene.name === 'morning') {
+      drawSkyCloud(sheet, 18, oy + 16, 24, C.B);
+      drawDayBird(sheet, 62, oy + 24);
+      drawPixelSun(sheet, 128, oy + 22, 5, true);
+    } else if (scene.name === 'day') {
+      drawSkyCloud(sheet, 14, oy + 14, 28, C.C);
+      drawSkyCloud(sheet, 68, oy + 10, 22, C.B);
+      drawDayBird(sheet, 54, oy + 26);
+      drawPixelSun(sheet, 128, oy + 18, 6, true);
+    } else if (scene.name === 'dusk') {
+      drawSkyCloud(sheet, 20, oy + 16, 24, C.U, C.O);
+      drawSkyCloud(sheet, 96, oy + 14, 26, C.U, C.O);
+      setPixel(sheet, 52, oy + 11, C.B);
+      setPixel(sheet, 84, oy + 8, C.C);
     }
 
     fillRect(sheet, 12, oy + 56, 36, 16, scene.mesa);
@@ -616,32 +757,21 @@ function generateSeasonsSheet() {
     }
   }
 
-  // 2: summer (warm sunset horizon band, setting semi-circle sun, tall cactus & campfire)
+  // 2: summer (sun-warmed desert mesa shimmer, blooming saguaros & campfire under bright day sky)
   {
     const oy = 192;
-    drawDitherBand(sheet, oy + 44, 8, C.U, C.T, 0.55);
-    fillRect(sheet, 0, oy + 52, 160, 12, C.T);
-    const sunCx = 80;
-    const sunCy = oy + 52;
-    for (let dy = -12; dy <= 0; dy++) {
-      for (let dx = -12; dx <= 12; dx++) {
-        const d2 = dx * dx + dy * dy;
-        if (d2 <= 144) {
-          setPixel(sheet, sunCx + dx, sunCy + dy, d2 <= 64 ? C.B : C.Y);
-        }
-      }
-    }
+    drawDitherBand(sheet, oy + 46, 6, [92, 134, 186, 255], C.T, 0.45);
     fillRect(sheet, 12, oy + 56, 36, 16, C.R);
     fillRect(sheet, 18, oy + 50, 24, 6, C.R);
     fillRect(sheet, 102, oy + 58, 44, 14, C.R);
     fillRect(sheet, 112, oy + 52, 22, 6, C.R);
     for (let x = 0; x < 160; x++) {
       const hill = Math.round(Math.sin(x / 18) * 3) + 70;
-      fillRect(sheet, x, oy + hill, 1, 96 - hill, C.R);
+      fillRect(sheet, x, oy + hill, 1, 96 - hill, C.T);
+      fillRect(sheet, x, oy + hill, 1, 2, C.S);
     }
-    drawDitherBand(sheet, oy + 82, 6, C.R, C.K, 0.35);
-    // blooming saguaros & campfire
-    const sideCacti = [16, 134];
+    drawDitherBand(sheet, oy + 82, 6, C.T, C.R, 0.4);
+    const sideCacti = [18, 134];
     for (const cx of sideCacti) {
       fillRect(sheet, cx, oy + 54, 6, 16, C.K);
       fillRect(sheet, cx + 1, oy + 55, 4, 15, C.G);
@@ -649,14 +779,14 @@ function generateSeasonsSheet() {
       fillRect(sheet, cx - 2, oy + 59, 3, 3, C.G);
       fillRect(sheet, cx + 2, oy + 52, 2, 2, C.Y);
     }
-    fillRect(sheet, 34, oy + 65, 12, 6, C.K);
-    fillRect(sheet, 35, oy + 67, 10, 3, C.A);
-    fillRect(sheet, 37, oy + 61, 6, 6, brightRed);
-    fillRect(sheet, 38, oy + 58, 4, 5, C.Y);
-    setPixel(sheet, 40, oy + 55, C.C);
+    fillRect(sheet, 36, oy + 65, 12, 6, C.K);
+    fillRect(sheet, 37, oy + 67, 10, 3, C.A);
+    fillRect(sheet, 39, oy + 61, 6, 6, brightRed);
+    fillRect(sheet, 40, oy + 58, 4, 5, C.Y);
+    setPixel(sheet, 42, oy + 55, C.C);
   }
 
-  // 3: monsoon (outlined storm clouds, lightning bolt, splash puddles, wet reeds)
+  // 3: monsoon (three storm clouds, lightning bolt, splash puddles, wet reeds)
   {
     const oy = 288;
     const drawCloud = (cx, cy, w) => {
@@ -666,14 +796,13 @@ function generateSeasonsSheet() {
       fillRect(sheet, cx + 7, cy - 3, w - 14, 5, C.U);
       fillRect(sheet, cx + 2, cy + 6, w - 4, 3, C.U);
     };
-    drawCloud(8, oy + 26, 38);
-    drawCloud(80, oy + 14, 36);
-    // lightning bolt under right cloud
-    fillRect(sheet, 96, oy + 24, 5, 5, C.K);
-    fillRect(sheet, 94, oy + 29, 5, 6, C.K);
-    fillRect(sheet, 97, oy + 24, 3, 5, C.Y);
-    fillRect(sheet, 95, oy + 29, 3, 5, C.C);
-    // outlined reflecting rain puddles
+    drawCloud(8, oy + 20, 38);
+    drawCloud(58, oy + 12, 34);
+    drawCloud(112, oy + 18, 38);
+    fillRect(sheet, 72, oy + 22, 5, 5, C.K);
+    fillRect(sheet, 70, oy + 27, 5, 6, C.K);
+    fillRect(sheet, 73, oy + 22, 3, 5, C.Y);
+    fillRect(sheet, 71, oy + 27, 3, 5, C.C);
     const puddles = [[18, oy + 78, 28], [112, oy + 79, 30]];
     for (const [px, py, pw] of puddles) {
       fillRect(sheet, px, py, pw, 5, C.K);

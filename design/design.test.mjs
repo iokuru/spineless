@@ -27,7 +27,7 @@ describe('design system outputs', () => {
     expect(cactus.height).toBe(128);
 
     const accessories = PNG.sync.read(fs.readFileSync(path.join(__dirname, 'sheets', 'accessories.png')));
-    expect(accessories.width).toBe(160);
+    expect(accessories.width).toBe(288);
     expect(accessories.height).toBe(32);
 
     const seasons = PNG.sync.read(fs.readFileSync(path.join(__dirname, 'sheets', 'seasons.png')));
