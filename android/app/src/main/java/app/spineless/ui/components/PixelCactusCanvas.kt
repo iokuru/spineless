@@ -87,6 +87,10 @@ private fun cosmeticColIndex(cosmetic: String?): Int =
         "flower_crown" -> 2
         "tumbler_pot" -> 3
         "santa_hat" -> 4
+        "rain_umbrella" -> 5
+        "sun_hat" -> 6
+        "knit_beanie" -> 7
+        "party_crown" -> 8
         else -> -1
     }
 
