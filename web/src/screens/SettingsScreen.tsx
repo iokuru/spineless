@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import type { SlangIntensity, UserProfile } from '../api/types';
 import { PixelIcon } from '../components/PixelIcons';
-import { getSeasonMeta } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
 interface SettingsScreenProps {
@@ -93,7 +92,6 @@ export function SettingsScreen({
     setSavedMsg('Exported JSON snapshot.');
   }
 
-  const season = getSeasonMeta('auto');
   const budgetSegments = Math.max(1, Math.min(12, Math.round(budget / 20)));
 
   return (
@@ -211,16 +209,6 @@ export function SettingsScreen({
             <PixelIcon name="download" size={14} />
             <span>Export JSON</span>
           </button>
-        </div>
-
-        <div className="pixel-subpanel p-3 flex flex-wrap items-center justify-between gap-2 border-[#8C7A6B]">
-          <div>
-            <div className="font-pixel text-[10px] text-[#6EE7F9]">ACTIVE WORLD SEASON</div>
-            <div className="text-base text-[#FAF0D4]">{season.label}</div>
-          </div>
-          <span className="font-pixel text-[9px] px-2 py-1 bg-[#2B2D5E] text-[#F2D7A0] border border-[#161616]">
-            CALENDAR / DEV MANAGED
-          </span>
         </div>
 
         <div className="flex flex-wrap justify-between gap-2 pt-2">
