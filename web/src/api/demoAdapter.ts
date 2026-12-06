@@ -26,7 +26,7 @@ import type {
   UserProfile
 } from './types';
 
-const STORAGE_KEY = 'spineless_static_demo_v1';
+const STORAGE_KEY = 'spineless_static_demo_v2';
 
 interface DemoState {
   user: UserProfile;
@@ -86,21 +86,18 @@ function initialState(): DemoState {
       doomApps: [
         'com.instagram.android',
         'com.google.android.youtube',
+        'com.reddit.frontpage',
+        'com.discord',
         'com.snapchat.android',
-        'in.mohalla.sharechat',
-        'in.mohalla.video',
-        'com.eterno.shortvideos',
-        'com.twitter.android',
-        'com.reddit.frontpage'
+        'com.twitter.android'
       ],
       doomDomains: [
         'instagram.com',
         'youtube.com',
-        'snapchat.com',
-        'sharechat.com',
-        'mojapp.in',
-        'x.com',
         'reddit.com',
+        'discord.com',
+        'snapchat.com',
+        'x.com',
         'jiocinema.com'
       ],
       slangIntensity: 'cooked',
@@ -128,8 +125,8 @@ function initialState(): DemoState {
     topApps: [
       { appOrDomain: 'instagram.com', minutes: 355, scrollMeters: 702.5 },
       { appOrDomain: 'youtube.com', minutes: 123, scrollMeters: 251.4 },
-      { appOrDomain: 'mojapp.in', minutes: 81, scrollMeters: 160.8 },
-      { appOrDomain: 'sharechat.com', minutes: 48, scrollMeters: 80.2 }
+      { appOrDomain: 'reddit.com', minutes: 81, scrollMeters: 160.8 },
+      { appOrDomain: 'discord.com', minutes: 48, scrollMeters: 80.2 }
     ],
     ledger: [
       { id: 'l-5', delta: -35, reason: 'late_night_scroll', balanceAfter: 680, createdAt: new Date(Date.now() - 3600_000 * 30).toISOString() },
