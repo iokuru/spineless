@@ -17,22 +17,20 @@ const MOOD_COLORS = {
 const INDIA_DOMAINS = [
   'instagram.com',
   'youtube.com',
-  'mojapp.in',
-  'sharechat.com',
+  'reddit.com',
+  'discord.com',
   'snapchat.com',
   'x.com',
-  'reddit.com',
   'jiocinema.com'
 ];
 
 const DOMAIN_BADGE: Record<string, string> = {
   'instagram.com': 'REELS',
   'youtube.com': 'SHORTS',
-  'mojapp.in': 'MOJ',
-  'sharechat.com': 'SHARE',
+  'reddit.com': 'REDDIT',
+  'discord.com': 'DISCORD',
   'snapchat.com': 'SNAP',
   'x.com': 'FEED',
-  'reddit.com': 'THREAD',
   'jiocinema.com': 'STREAM'
 };
 
