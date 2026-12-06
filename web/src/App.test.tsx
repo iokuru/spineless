@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { apiClient } from './api/client';
-import { detectSeason } from './lib/seasons';
+import { detectSeason, getSeasonMeta } from './lib/seasons';
 
 describe('Spineless web app', () => {
   beforeEach(() => {
@@ -12,6 +12,9 @@ describe('Spineless web app', () => {
 
   it('detects seasons accurately across the calendar', () => {
     expect(detectSeason(new Date('2026-12-06T10:00:00Z'))).toBe('winter');
+    expect(getSeasonMeta('auto', new Date('2026-12-06T10:00:15Z')).id).toBe('winter');
+    expect(detectSeason(new Date('2026-03-15T10:00:00Z'))).toBe('spring');
+    expect(detectSeason(new Date('2026-05-20T10:00:00Z'))).toBe('summer');
     expect(detectSeason(new Date('2026-08-15T10:00:00Z'))).toBe('monsoon');
     expect(detectSeason(new Date('2026-10-28T10:00:00Z'))).toBe('festive');
   });

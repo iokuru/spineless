@@ -9,8 +9,6 @@ interface SeasonMeta {
   isNewYearWindow: boolean;
 }
 
-const SEASON_ORDER: SeasonId[] = ['winter', 'spring', 'summer', 'monsoon', 'festive'];
-
 const SEASON_META: Record<SeasonId, Omit<SeasonMeta, 'isNewYearWindow'>> = {
   winter: { id: 'winter', label: 'Winter Snow', row: 0 },
   spring: { id: 'spring', label: 'Spring Bloom', row: 1 },
@@ -50,13 +48,6 @@ export function detectSeason(now: Date = new Date()): SeasonId {
   return 'festive';
 }
 
-function periodicSeason(nowMs: number = Date.now(), stepMs: number = 12_000): SeasonId {
-  const start = detectSeason(new Date(nowMs));
-  const baseIdx = SEASON_ORDER.indexOf(start);
-  const slot = Math.floor(nowMs / stepMs);
-  return SEASON_ORDER[(baseIdx + slot) % SEASON_ORDER.length] ?? 'winter';
-}
-
 function isNewYearWindow(now: Date = new Date()): boolean {
   const m = now.getMonth() + 1;
   const d = now.getDate();
@@ -64,7 +55,7 @@ function isNewYearWindow(now: Date = new Date()): boolean {
 }
 
 export function getSeasonMeta(override: SeasonId | 'auto' = 'auto', now: Date = new Date()): SeasonMeta {
-  const id = override === 'auto' ? periodicSeason(now.getTime()) : override;
+  const id = override === 'auto' ? detectSeason(now) : override;
   return {
     ...SEASON_META[id],
     isNewYearWindow: id === 'winter' && isNewYearWindow(now)
