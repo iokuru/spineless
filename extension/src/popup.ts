@@ -13,11 +13,10 @@ async function refreshUI(): Promise<void> {
     doomDomains: [
       'instagram.com',
       'youtube.com',
-      'snapchat.com',
-      'sharechat.com',
-      'mojapp.in',
-      'x.com',
       'reddit.com',
+      'discord.com',
+      'snapchat.com',
+      'x.com',
       'jiocinema.com'
     ],
     lastMood: 'locked_in',

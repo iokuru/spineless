@@ -16,11 +16,10 @@ const DEFAULT_STATE: StoredState = {
   doomDomains: [
     'instagram.com',
     'youtube.com',
-    'snapchat.com',
-    'sharechat.com',
-    'mojapp.in',
-    'x.com',
     'reddit.com',
+    'discord.com',
+    'snapchat.com',
+    'x.com',
     'jiocinema.com'
   ],
   queue: [],
