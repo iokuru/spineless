@@ -47,6 +47,14 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   const [alertsCleared, setAlertsCleared] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [seasonTick, setSeasonTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSeasonTick(Date.now());
+    }, 12_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const meQuery = useQuery({
     queryKey: ['me'],
@@ -75,7 +83,7 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   const mood = statusQuery.data?.mood ?? user.mood;
   const streakDays = statusQuery.data?.streakDays ?? user.streakDays;
   const levelInfo = computeLevelInfo(user.auraBalance, streakDays);
-  const season = getSeasonMeta('auto');
+  const season = getSeasonMeta('auto', new Date(seasonTick));
   const intensity = user.slangIntensity as SlangIntensity;
 
   const alerts: Array<{ text: string; tone: 'critical' | 'warning' | 'info' }> = [];
@@ -144,9 +152,6 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
               <PixelCactusMini mood={mood} />
             </div>
             <span className="font-pixel text-sm sm:text-base text-[#F4C430]">SPINELESS</span>
-            <span className="hidden sm:inline-block font-pixel text-[10px] px-2 py-1 bg-[#2B2D5E] text-[#6EE7F9] border-2 border-[#161616]">
-              {season.label.toUpperCase()}
-            </span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 relative shrink-0">
@@ -288,9 +293,6 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
               <PixelIcon name="settings" size={18} />
               <span>Settings</span>
             </button>
-            <div className="font-pixel text-[9px] text-[#6EE7F9] px-2">
-              {apiClient.isStaticMode() ? 'BROWSER DEMO' : 'LIVE API SYNC'}
-            </div>
           </div>
         </aside>
 
