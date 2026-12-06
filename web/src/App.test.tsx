@@ -61,6 +61,17 @@ describe('Spineless web app', () => {
       { timeout: 3000 }
     );
 
+    const firstCount = screen.getByTestId('chat-thread').textContent ?? '';
+    fireEvent.change(input, { target: { value: 'How do I stop doomscrolling?' } });
+    fireEvent.click(screen.getByTestId('chat-send-btn'));
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('chat-thread')).toHaveTextContent(/friction|autopilot|timer|habit/i);
+      },
+      { timeout: 3000 }
+    );
+    expect(screen.getByTestId('chat-thread').textContent).not.toBe(firstCount);
+
     fireEvent.click(screen.getByTestId('nav-social'));
     await waitFor(() => {
       expect(screen.getByTestId('leaderboard-table')).toHaveTextContent('Maya');

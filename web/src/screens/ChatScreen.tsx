@@ -6,6 +6,8 @@ import { PixelCactusMini } from '../components/PixelCactusMini';
 import { sfx } from '../lib/sound';
 
 const QUICK_PROMPTS = [
+  'How do I stop doomscrolling?',
+  'Tips for late-night phone habits',
   'Am I cooked today?',
   'Roast my scroll distance',
   'How do I recover aura?'
