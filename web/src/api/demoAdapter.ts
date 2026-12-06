@@ -163,7 +163,14 @@ function initialState(): DemoState {
       }
     ],
     unlockedAchievements: ['first_touch_grass', 'receipt_collector'],
-    unlockedCosmetics: ['cowboy_hat', 'santa_hat'],
+    unlockedCosmetics: [
+      'cowboy_hat',
+      'santa_hat',
+      'rain_umbrella',
+      'sun_hat',
+      'knit_beanie',
+      'party_crown'
+    ],
     friends: [
       { id: 'f-1', handle: 'locked_in_maya', displayName: 'Maya', mood: 'locked_in', auraBalance: 920, streakDays: 6, equippedCosmetic: 'flower_crown', status: 'accepted' },
       { id: 'f-2', handle: 'desert_zen', displayName: 'Sam', mood: 'locked_in', auraBalance: 780, streakDays: 4, equippedCosmetic: 'earbuds', status: 'accepted' }
@@ -500,10 +507,14 @@ export const demoAdapter = {
 
     const allCos = [
       { id: 'cowboy_hat', name: 'Desert Cowboy Hat', slot: 'head' },
-      { id: 'earbuds', name: 'Wired Earbuds', slot: 'head' },
+      { id: 'sun_hat', name: 'Straw Sun Hat', slot: 'head' },
+      { id: 'knit_beanie', name: 'Cozy Knit Beanie', slot: 'head' },
+      { id: 'party_crown', name: 'Festive Gold Crown', slot: 'head' },
+      { id: 'rain_umbrella', name: 'Monsoon Umbrella', slot: 'umbrella' },
       { id: 'flower_crown', name: 'Bloom Crown', slot: 'head' },
-      { id: 'tumbler_pot', name: 'Forty Ounce Tumbler Pot', slot: 'pot' },
-      { id: 'santa_hat', name: 'Festive Santa Hat', slot: 'head' }
+      { id: 'santa_hat', name: 'Winter Santa Hat', slot: 'head' },
+      { id: 'earbuds', name: 'Wired Earbuds', slot: 'head' },
+      { id: 'tumbler_pot', name: 'Forty Ounce Tumbler Pot', slot: 'pot' }
     ];
     const cosmetics = allCos.map((c) => ({
       ...c,
