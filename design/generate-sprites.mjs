@@ -539,8 +539,9 @@ function generateSeasonsSheet() {
   const scenes = ['winter', 'spring', 'summer', 'monsoon', 'festive'];
   const sheet = createCanvas(160, 96 * scenes.length);
   const brightRed = [214, 40, 40, 255];
+  const darkRed = [158, 22, 28, 255];
 
-  // 0: winter (snowy caps, red scarf snowman, decorated tree with presents)
+  // 0: winter (snowy mesa caps, outlined snowman with red scarf, present & star pine tree)
   {
     const oy = 0;
     fillRect(sheet, 18, oy + 49, 24, 2, C.C);
@@ -550,101 +551,177 @@ function generateSeasonsSheet() {
     fillRect(sheet, 102, oy + 57, 10, 2, C.C);
     for (let x = 0; x < 160; x++) {
       const hill = Math.round(Math.sin(x / 18) * 3) + 70;
-      fillRect(sheet, x, oy + hill, 1, 3, C.C);
+      fillRect(sheet, x, oy + hill, 1, 4, C.C);
+      setPixel(sheet, x, oy + hill + 4, C.B);
     }
     const tx = 116;
     fillRect(sheet, tx + 4, oy + 62, 4, 8, C.R);
-    fillRect(sheet, tx, oy + 58, 12, 4, C.D);
-    fillRect(sheet, tx + 1, oy + 54, 10, 4, C.G);
-    fillRect(sheet, tx + 2, oy + 50, 8, 4, C.D);
-    fillRect(sheet, tx + 4, oy + 46, 4, 4, C.G);
-    fillRect(sheet, tx + 5, oy + 44, 2, 2, C.Y);
+    fillRect(sheet, tx + 3, oy + 62, 1, 8, C.K);
+    fillRect(sheet, tx + 8, oy + 62, 1, 8, C.K);
+    fillRect(sheet, tx - 1, oy + 58, 14, 4, C.K);
+    fillRect(sheet, tx, oy + 58, 12, 3, C.D);
+    fillRect(sheet, tx, oy + 54, 12, 4, C.K);
+    fillRect(sheet, tx + 1, oy + 54, 10, 3, C.G);
+    fillRect(sheet, tx + 1, oy + 50, 10, 4, C.K);
+    fillRect(sheet, tx + 2, oy + 50, 8, 3, C.D);
+    fillRect(sheet, tx + 3, oy + 46, 6, 4, C.K);
+    fillRect(sheet, tx + 4, oy + 46, 4, 3, C.G);
+    fillRect(sheet, tx + 5, oy + 43, 2, 3, C.Y);
     setPixel(sheet, tx + 3, oy + 59, brightRed);
-    setPixel(sheet, tx + 8, oy + 58, C.P);
+    setPixel(sheet, tx + 8, oy + 59, C.P);
     setPixel(sheet, tx + 4, oy + 55, C.Y);
-    setPixel(sheet, tx + 7, oy + 52, brightRed);
-    fillRect(sheet, 110, oy + 66, 5, 4, brightRed);
-    fillRect(sheet, 112, oy + 66, 1, 4, C.Y);
-    fillRect(sheet, 18, oy + 62, 8, 8, C.C);
-    fillRect(sheet, 19, oy + 57, 6, 5, C.C);
-    fillRect(sheet, 19, oy + 62, 6, 2, brightRed);
-    fillRect(sheet, 23, oy + 64, 2, 2, brightRed);
-    fillRect(sheet, 18, oy + 56, 8, 1, C.K);
-    fillRect(sheet, 20, oy + 53, 4, 3, C.K);
-    setPixel(sheet, 21, oy + 58, C.K);
-    setPixel(sheet, 23, oy + 58, C.K);
-    setPixel(sheet, 22, oy + 60, C.T);
+    setPixel(sheet, tx + 7, oy + 51, brightRed);
+    fillRect(sheet, 108, oy + 65, 7, 5, C.K);
+    fillRect(sheet, 109, oy + 66, 5, 3, brightRed);
+    fillRect(sheet, 111, oy + 65, 1, 5, C.Y);
+    // outlined snowman
+    fillRect(sheet, 19, oy + 61, 10, 9, C.K);
+    fillRect(sheet, 20, oy + 62, 8, 7, C.C);
+    fillRect(sheet, 20, oy + 55, 8, 6, C.K);
+    fillRect(sheet, 21, oy + 56, 6, 5, C.C);
+    fillRect(sheet, 21, oy + 61, 6, 2, brightRed);
+    fillRect(sheet, 25, oy + 63, 2, 3, darkRed);
+    fillRect(sheet, 19, oy + 54, 10, 2, C.K);
+    fillRect(sheet, 21, oy + 51, 6, 3, C.K);
+    setPixel(sheet, 22, oy + 57, C.K);
+    setPixel(sheet, 25, oy + 57, C.K);
+    fillRect(sheet, 23, oy + 59, 2, 1, C.T);
   }
 
-  // 1: spring (blooming grass tufts, wildflowers, and butterflies)
+  // 1: spring (outlined pixel tulips, grassy hill tufts, and butterflies)
   {
     const oy = 96;
-    const spots = [14, 26, 40, 54, 108, 122, 136, 148];
+    const spots = [16, 32, 48, 110, 126, 142];
     spots.forEach((sx, idx) => {
       const sy = Math.round(Math.sin(sx / 18) * 3) + 70;
-      fillRect(sheet, sx - 2, oy + sy - 2, 5, 2, C.D);
-      fillRect(sheet, sx, oy + sy - 5, 1, 5, C.L);
-      fillRect(sheet, sx - 1, oy + sy - 7, 3, 2, idx % 2 === 0 ? C.W : C.Y);
-      setPixel(sheet, sx, oy + sy - 7, C.C);
+      const bloom = idx % 2 === 0 ? C.W : C.Y;
+      fillRect(sheet, sx - 2, oy + sy - 2, 7, 3, C.D);
+      fillRect(sheet, sx, oy + sy - 8, 3, 7, C.K);
+      fillRect(sheet, sx + 1, oy + sy - 7, 1, 6, C.L);
+      fillRect(sheet, sx - 2, oy + sy - 6, 2, 2, C.G);
+      fillRect(sheet, sx + 3, oy + sy - 6, 2, 2, C.G);
+      fillRect(sheet, sx - 2, oy + sy - 13, 7, 6, C.K);
+      fillRect(sheet, sx - 1, oy + sy - 12, 5, 4, bloom);
+      setPixel(sheet, sx + 1, oy + sy - 12, C.C);
+      setPixel(sheet, sx + 1, oy + sy - 10, C.B);
     });
-    const flies = [[28, 36, C.W], [126, 30, C.P]];
+    const flies = [[34, 34, C.W], [124, 30, C.P]];
     for (const [fx, fy, wing] of flies) {
-      fillRect(sheet, fx - 2, oy + fy, 2, 3, wing);
-      fillRect(sheet, fx + 1, oy + fy, 2, 3, wing);
-      fillRect(sheet, fx, oy + fy + 1, 1, 2, C.K);
+      fillRect(sheet, fx - 4, oy + fy - 1, 9, 6, C.K);
+      fillRect(sheet, fx - 3, oy + fy, 3, 4, wing);
+      fillRect(sheet, fx + 1, oy + fy, 3, 4, wing);
+      fillRect(sheet, fx, oy + fy, 1, 4, C.K);
+      setPixel(sheet, fx - 1, oy + fy - 2, C.C);
+      setPixel(sheet, fx + 1, oy + fy - 2, C.C);
     }
   }
 
-  // 2: summer (glowing desert campfire, prickly blossoms, and night embers)
+  // 2: summer (warm sunset horizon band, setting semi-circle sun, tall cactus & campfire)
   {
     const oy = 192;
-    const blooms = [20, 44, 114, 138];
-    for (const bx of blooms) {
-      const by = Math.round(Math.sin(bx / 18) * 3) + 70;
-      fillRect(sheet, bx, oy + by - 4, 3, 4, C.G);
-      fillRect(sheet, bx, oy + by - 6, 3, 2, C.Y);
+    drawDitherBand(sheet, oy + 44, 8, C.U, C.T, 0.55);
+    fillRect(sheet, 0, oy + 52, 160, 12, C.T);
+    const sunCx = 80;
+    const sunCy = oy + 52;
+    for (let dy = -12; dy <= 0; dy++) {
+      for (let dx = -12; dx <= 12; dx++) {
+        const d2 = dx * dx + dy * dy;
+        if (d2 <= 144) {
+          setPixel(sheet, sunCx + dx, sunCy + dy, d2 <= 64 ? C.B : C.Y);
+        }
+      }
     }
-    fillRect(sheet, 24, oy + 67, 8, 3, C.R);
-    fillRect(sheet, 25, oy + 63, 6, 4, C.T);
-    fillRect(sheet, 27, oy + 60, 2, 4, C.Y);
-    setPixel(sheet, 28, oy + 57, C.Y);
-    setPixel(sheet, 128, oy + 26, C.Y);
-    setPixel(sheet, 136, oy + 20, C.Y);
+    fillRect(sheet, 12, oy + 56, 36, 16, C.R);
+    fillRect(sheet, 18, oy + 50, 24, 6, C.R);
+    fillRect(sheet, 102, oy + 58, 44, 14, C.R);
+    fillRect(sheet, 112, oy + 52, 22, 6, C.R);
+    for (let x = 0; x < 160; x++) {
+      const hill = Math.round(Math.sin(x / 18) * 3) + 70;
+      fillRect(sheet, x, oy + hill, 1, 96 - hill, C.R);
+    }
+    drawDitherBand(sheet, oy + 82, 6, C.R, C.K, 0.35);
+    // blooming saguaros & campfire
+    const sideCacti = [16, 134];
+    for (const cx of sideCacti) {
+      fillRect(sheet, cx, oy + 54, 6, 16, C.K);
+      fillRect(sheet, cx + 1, oy + 55, 4, 15, C.G);
+      fillRect(sheet, cx - 3, oy + 58, 4, 5, C.K);
+      fillRect(sheet, cx - 2, oy + 59, 3, 3, C.G);
+      fillRect(sheet, cx + 2, oy + 52, 2, 2, C.Y);
+    }
+    fillRect(sheet, 34, oy + 65, 12, 6, C.K);
+    fillRect(sheet, 35, oy + 67, 10, 3, C.A);
+    fillRect(sheet, 37, oy + 61, 6, 6, brightRed);
+    fillRect(sheet, 38, oy + 58, 4, 5, C.Y);
+    setPixel(sheet, 40, oy + 55, C.C);
   }
 
-  // 3: monsoon (storm clouds, lightning peek, wet grass, and rain puddles)
+  // 3: monsoon (outlined storm clouds, lightning bolt, splash puddles, wet reeds)
   {
     const oy = 288;
-    fillRect(sheet, 14, oy + 8, 42, 8, C.O);
-    fillRect(sheet, 22, oy + 4, 26, 4, C.O);
-    fillRect(sheet, 82, oy + 10, 38, 8, C.U);
-    fillRect(sheet, 90, oy + 6, 22, 4, C.U);
-    fillRect(sheet, 100, oy + 18, 3, 5, C.Y);
-    fillRect(sheet, 98, oy + 23, 3, 5, C.Y);
-    fillRect(sheet, 20, oy + 78, 26, 3, C.P);
-    fillRect(sheet, 110, oy + 80, 28, 3, C.P);
-    for (let x = 10; x < 152; x += 24) {
+    const drawCloud = (cx, cy, w) => {
+      fillRect(sheet, cx, cy, w, 10, C.K);
+      fillRect(sheet, cx + 6, cy - 4, w - 12, 4, C.K);
+      fillRect(sheet, cx + 1, cy + 1, w - 2, 8, C.O);
+      fillRect(sheet, cx + 7, cy - 3, w - 14, 5, C.U);
+      fillRect(sheet, cx + 2, cy + 6, w - 4, 3, C.U);
+    };
+    drawCloud(8, oy + 26, 38);
+    drawCloud(80, oy + 14, 36);
+    // lightning bolt under right cloud
+    fillRect(sheet, 96, oy + 24, 5, 5, C.K);
+    fillRect(sheet, 94, oy + 29, 5, 6, C.K);
+    fillRect(sheet, 97, oy + 24, 3, 5, C.Y);
+    fillRect(sheet, 95, oy + 29, 3, 5, C.C);
+    // outlined reflecting rain puddles
+    const puddles = [[18, oy + 78, 28], [112, oy + 79, 30]];
+    for (const [px, py, pw] of puddles) {
+      fillRect(sheet, px, py, pw, 5, C.K);
+      fillRect(sheet, px + 1, py + 1, pw - 2, 3, C.P);
+      fillRect(sheet, px + 4, py + 2, Math.floor(pw / 2), 1, C.C);
+    }
+    for (let x = 14; x < 148; x += 26) {
       const gy = Math.round(Math.sin(x / 18) * 3) + 70;
-      fillRect(sheet, x, oy + gy - 3, 2, 3, C.L);
+      fillRect(sheet, x, oy + gy - 5, 4, 5, C.K);
+      fillRect(sheet, x + 1, oy + gy - 4, 2, 4, C.L);
     }
   }
 
-  // 4: festive (string bunting lights and glowing diyas)
+  // 4: festive (curved string wire with glowing bulbs, sky lanterns, and outlined diyas)
   {
     const oy = 384;
     const bulbCols = [C.Y, C.W, C.P, brightRed];
-    for (let x = 10; x < 54; x += 11) {
-      fillRect(sheet, x, oy + 28 + ((x % 22) >> 3), 3, 3, bulbCols[Math.floor(x / 11) % 4]);
+    for (let x = 8; x <= 54; x++) {
+      const wy = oy + 26 + Math.round(Math.sin((x - 8) / 14) * 4);
+      setPixel(sheet, x, wy, C.K);
+      if ((x - 8) % 11 === 0) {
+        fillRect(sheet, x - 1, wy + 1, 4, 4, C.K);
+        fillRect(sheet, x, wy + 2, 2, 2, bulbCols[Math.floor(x / 11) % 4]);
+      }
     }
-    for (let x = 100; x < 148; x += 11) {
-      fillRect(sheet, x, oy + 28 + ((x % 22) >> 3), 3, 3, bulbCols[Math.floor(x / 11) % 4]);
+    for (let x = 104; x <= 152; x++) {
+      const wy = oy + 26 + Math.round(Math.sin((x - 104) / 14) * 4);
+      setPixel(sheet, x, wy, C.K);
+      if ((x - 104) % 11 === 0) {
+        fillRect(sheet, x - 1, wy + 1, 4, 4, C.K);
+        fillRect(sheet, x, wy + 2, 2, 2, bulbCols[Math.floor(x / 11) % 4]);
+      }
     }
-    const diyaX = [18, 38, 114, 136];
+    const lanterns = [[20, oy + 38], [138, oy + 40]];
+    for (const [lx, ly] of lanterns) {
+      fillRect(sheet, lx, ly, 9, 11, C.K);
+      fillRect(sheet, lx + 1, ly + 1, 7, 9, C.T);
+      fillRect(sheet, lx + 2, ly + 3, 5, 5, C.Y);
+      fillRect(sheet, lx + 3, ly + 4, 3, 3, C.C);
+    }
+    const diyaX = [16, 38, 112, 134];
     for (const dx of diyaX) {
       const dy = Math.round(Math.sin(dx / 18) * 3) + 70;
-      fillRect(sheet, dx, oy + dy - 2, 7, 2, C.T);
-      fillRect(sheet, dx + 2, oy + dy - 5, 3, 3, C.Y);
-      setPixel(sheet, dx + 3, oy + dy - 6, C.C);
+      fillRect(sheet, dx - 1, oy + dy - 3, 10, 5, C.K);
+      fillRect(sheet, dx, oy + dy - 2, 8, 3, C.T);
+      fillRect(sheet, dx + 2, oy + dy - 8, 4, 5, C.K);
+      fillRect(sheet, dx + 3, oy + dy - 7, 2, 4, C.Y);
+      setPixel(sheet, dx + 3, oy + dy - 7, C.C);
     }
   }
 
