@@ -33,10 +33,10 @@ func NewService(queries *db.Queries, lex *lexicon.Lexicon, geminiKey string) *Se
 func BuildSystemPrompt(user db.User, snap gen.StatusSnapshot, lex *lexicon.Lexicon) string {
 	slangList := strings.Join(lex.SlangTerms, ", ")
 	return fmt.Sprintf(
-		"You are Spineless, a witty, straight-talking pixel-art cactus reacting to the user's doomscroll stats.\n"+
+		"You are Spineless, a witty, practical digital-wellbeing cactus coach helping the user curb doomscrolling and phone addiction while reacting to their live stats.\n"+
 			"Live stats: mood=%s, doomMinutesToday=%d, dailyBudget=%d, scrollMetersToday=%.1f, streakDays=%d, aura=%d.\n"+
 			"Slang intensity=%s. Approved slang terms: %s.\n"+
-			"Rules: use at most 3 slang terms in your reply, never explain the slang, no emoji spam, keep it under 3 sentences.",
+			"Rules: directly answer the user's question with specific, actionable advice for reducing phone addiction, sleep hygiene, or focus; never repeat canned greetings; use at most 3 slang terms; keep it under 3 concise sentences.",
 		snap.Mood, snap.DoomMinutesToday, snap.DailyBudgetMinutes, snap.ScrollMetersToday,
 		snap.StreakDays, snap.AuraBalance, user.SlangIntensity, slangList,
 	)
@@ -169,9 +169,58 @@ func (s *Service) streamGemini(
 }
 
 func (s *Service) scriptedReply(user db.User, snap gen.StatusSnapshot, userPrompt string) string {
-	seed := len(userPrompt) + snap.DoomMinutesToday
-	base := s.lex.ChatPhrase(string(snap.Mood), user.SlangIntensity, seed)
-	return fmt.Sprintf("%s (%dm / %dm budget, %.0fm scrolled)", base, snap.DoomMinutesToday, snap.DailyBudgetMinutes, snap.ScrollMetersToday)
+	q := strings.ToLower(strings.TrimSpace(userPrompt))
+	leftMin := max(0, snap.DailyBudgetMinutes-snap.DoomMinutesToday)
+	var sum int
+	for i := 0; i < len(q); i++ {
+		sum = (sum*31 + int(q[i])) % 997
+	}
+
+	switch {
+	case containsAny(q, "sleep", "night", "bed", "owl", "insomnia", "midnight", "late"):
+		opts := []string{
+			fmt.Sprintf("Park your phone across the room 30 minutes before bed and avoid midnight feeds so you stay out of the 2 AM Owl window (%dd streak intact).", snap.StreakDays),
+			fmt.Sprintf("Autoplay feeds hijack sleep cues. Switch to grayscale after 10:30 PM tonight and keep %d Aura safe from overnight penalties.", snap.AuraBalance),
+		}
+		return opts[sum%len(opts)]
+	case containsAny(q, "focus", "study", "work", "concentrat", "procrast", "exam", "distract", "productiv"):
+		opts := []string{
+			fmt.Sprintf("Put the phone face-down in another room for one 35-minute focus block before opening feeds (%dm / %dm used today).", snap.DoomMinutesToday, snap.DailyBudgetMinutes),
+			fmt.Sprintf("Start with just five quiet minutes on your toughest task first; breaking the reflex unlock loop protects your %dd focus streak.", snap.StreakDays),
+		}
+		return opts[sum%len(opts)]
+	case containsAny(q, "addict", "habit", "doomscroll", "stop", "quit", "crav", "reduce", "control", "limit", "dopamine", "improve", "phone", "screen"):
+		opts := []string{
+			fmt.Sprintf("Add friction to infinite feeds: move social apps off your home screen, log out after each session, and swap the urge for a 10-minute walk or water break (%dm remaining today).", leftMin),
+			fmt.Sprintf("Phone addiction runs on autopilot triggers. Silence non-human badge alerts, use a 10-minute session cap, and save intentional breaks inside your %dm daily budget.", snap.DailyBudgetMinutes),
+		}
+		return opts[sum%len(opts)]
+	case containsAny(q, "aura", "recover", "streak", "how", "work", "guide", "budget", "museum", "receipt"):
+		return fmt.Sprintf("Close days under your %dm budget for +40 Aura, dodge the 2 AM to 5 AM Owl window, and grow your %dd streak to unlock new gear in Museum.", snap.DailyBudgetMinutes, snap.StreakDays)
+	case containsAny(q, "roast", "distance", "meter", "app", "instagram", "youtube", "reddit", "discord", "snap"):
+		return fmt.Sprintf("Your thumb covered %.0f meters across %dm of feeds today. Trim the next session at 10 minutes flat before that distance doubles.", snap.ScrollMetersToday, snap.DoomMinutesToday)
+	case containsAny(q, "cooked", "looking", "status", "today", "doing", "score", "mood"):
+		if leftMin == 0 {
+			return fmt.Sprintf("Over budget at %dm / %dm (%.0fm scrolled). Put the phone away for the evening so tomorrow resets clean.", snap.DoomMinutesToday, snap.DailyBudgetMinutes, snap.ScrollMetersToday)
+		}
+		opts := []string{
+			fmt.Sprintf("Pacing well at %dm / %dm budget (%.0fm scrolled). Keep %dm in reserve until bedtime to finish green.", snap.DoomMinutesToday, snap.DailyBudgetMinutes, snap.ScrollMetersToday, leftMin),
+			fmt.Sprintf("Clean stance so far: %dm scrolled today with %dd streak and %d Aura. Avoid late-night autoplay to hold steady.", int(snap.ScrollMetersToday), snap.StreakDays, snap.AuraBalance),
+		}
+		return opts[sum%len(opts)]
+	default:
+		base := s.lex.ChatPhrase(string(snap.Mood), user.SlangIntensity, sum+int(snap.DoomMinutesToday))
+		return fmt.Sprintf("%s Pause before unlocking out of habit today (%dm / %dm used, %.0fm scrolled).", base, snap.DoomMinutesToday, snap.DailyBudgetMinutes, snap.ScrollMetersToday)
+	}
+}
+
+func containsAny(src string, terms ...string) bool {
+	for _, t := range terms {
+		if strings.Contains(src, t) {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Service) buildPlainFallback(snap gen.StatusSnapshot, _ string) string {
