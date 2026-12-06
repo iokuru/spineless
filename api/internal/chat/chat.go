@@ -33,7 +33,7 @@ func NewService(queries *db.Queries, lex *lexicon.Lexicon, geminiKey string) *Se
 func BuildSystemPrompt(user db.User, snap gen.StatusSnapshot, lex *lexicon.Lexicon) string {
 	slangList := strings.Join(lex.SlangTerms, ", ")
 	return fmt.Sprintf(
-		"You are Spineless, a dry, satirical pixel-art cactus reacting to the user's doomscroll stats.\n"+
+		"You are Spineless, a witty, straight-talking pixel-art cactus reacting to the user's doomscroll stats.\n"+
 			"Live stats: mood=%s, doomMinutesToday=%d, dailyBudget=%d, scrollMetersToday=%.1f, streakDays=%d, aura=%d.\n"+
 			"Slang intensity=%s. Approved slang terms: %s.\n"+
 			"Rules: use at most 3 slang terms in your reply, never explain the slang, no emoji spam, keep it under 3 sentences.",
