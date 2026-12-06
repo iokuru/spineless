@@ -75,6 +75,10 @@ func EnsureDemoSeeded(ctx context.Context, q db.Querier) (db.User, error) {
 
 	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "cowboy_hat"})
 	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "santa_hat"})
+	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "rain_umbrella"})
+	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "sun_hat"})
+	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "knit_beanie"})
+	_ = q.UnlockCosmetic(ctx, db.UnlockCosmeticParams{UserID: demo.ID, CosmeticID: "party_crown"})
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "first_touch_grass"})
 	_, _ = q.UnlockAchievement(ctx, db.UnlockAchievementParams{UserID: demo.ID, AchievementID: "receipt_collector"})
 
