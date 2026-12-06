@@ -2,6 +2,8 @@
   "name": "spineless-design",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
+  "author": "Krishna Katiyar",
   "type": "module",
   "scripts": {
     "build": "node build-tokens.mjs && node generate-sprites.mjs",
