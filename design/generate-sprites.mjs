@@ -394,13 +394,37 @@ function drawDitherBand(png, y0, h, colA, colB, ratio) {
   }
 }
 
+function drawCrescentMoon(png, cx, cy, rOuter = 5, shiftX = 2.6, shiftY = -1.8, rCut = 4.2) {
+  for (let dy = -rOuter; dy <= rOuter; dy++) {
+    for (let dx = -rOuter; dx <= rOuter; dx++) {
+      const inOuter = dx * dx + dy * dy <= rOuter * rOuter;
+      const inCut = (dx - shiftX) * (dx - shiftX) + (dy - shiftY) * (dy - shiftY) <= rCut * rCut;
+      if (inOuter && !inCut) {
+        setPixel(png, cx + dx, cy + dy, dy < 0 ? C.B : C.Y);
+      }
+    }
+  }
+}
+
+function drawSkyOwl(png, cx, cy) {
+  fillRect(png, cx - 5, cy - 1, 3, 1, C.O);
+  fillRect(png, cx + 3, cy - 1, 3, 1, C.O);
+  fillRect(png, cx - 3, cy, 7, 1, C.S);
+  fillRect(png, cx - 2, cy - 1, 5, 3, C.U);
+  fillRect(png, cx - 1, cy + 2, 3, 1, C.O);
+  setPixel(png, cx - 1, cy - 2, C.O);
+  setPixel(png, cx + 1, cy - 2, C.O);
+  setPixel(png, cx - 1, cy, C.Y);
+  setPixel(png, cx + 1, cy, C.Y);
+}
+
 function generateBackgroundsSheet() {
   const sheet = createCanvas(160, 384);
   const scenes = [
-    { name: 'morning', skyTop: C.U, skyBot: C.R, mesa: C.U, dune: C.N, stars: true },
-    { name: 'day', skyTop: C.U, skyBot: C.N, mesa: C.R, dune: C.U, stars: true },
-    { name: 'dusk', skyTop: C.N, skyBot: C.R, mesa: C.U, dune: C.N, stars: true },
-    { name: 'night', skyTop: C.N, skyBot: C.U, mesa: C.N, dune: C.U, stars: true }
+    { name: 'morning', skyTop: C.U, skyBot: C.R, mesa: C.U, dune: C.N, owl: true },
+    { name: 'day', skyTop: C.U, skyBot: C.N, mesa: C.R, dune: C.U, owl: false },
+    { name: 'dusk', skyTop: C.N, skyBot: C.R, mesa: C.U, dune: C.N, owl: true },
+    { name: 'night', skyTop: C.N, skyBot: C.U, mesa: C.N, dune: C.U, owl: true }
   ];
 
   scenes.forEach((scene, idx) => {
@@ -409,11 +433,13 @@ function generateBackgroundsSheet() {
     drawDitherBand(sheet, oy + 36, 12, scene.skyTop, scene.skyBot, 0.5);
     fillRect(sheet, 0, oy + 48, 160, 28, scene.skyBot);
 
-    if (scene.stars) {
-      const stars = [[18, 12], [44, 24], [76, 10], [112, 18], [138, 9], [95, 28], [28, 30], [126, 22]];
-      for (const [sx, sy] of stars) {
-        setPixel(sheet, sx, oy + sy, (sx + sy) % 3 === 0 ? C.P : C.C);
-      }
+    const stars = [[18, 12], [44, 24], [76, 10], [104, 18], [142, 9], [95, 28], [28, 30], [64, 21]];
+    for (const [sx, sy] of stars) {
+      setPixel(sheet, sx, oy + sy, (sx + sy) % 3 === 0 ? C.P : C.C);
+    }
+    drawCrescentMoon(sheet, 128, oy + 19, 6, 2.8, -2.0, 5.0);
+    if (scene.owl) {
+      drawSkyOwl(sheet, 36, oy + 16);
     }
 
     fillRect(sheet, 12, oy + 56, 36, 16, scene.mesa);
@@ -454,11 +480,13 @@ function generatePanoramaSheet() {
   const stars = [
     [14, 14], [38, 28], [62, 11], [95, 22], [124, 16], [156, 9],
     [188, 26], [218, 13], [244, 24], [278, 15], [304, 29], [48, 46],
-    [110, 40], [170, 44], [232, 39], [290, 48], [262, 22], [270, 14]
+    [110, 40], [170, 44], [232, 39], [290, 48]
   ];
   for (const [sx, sy] of stars) {
     setPixel(img, sx, sy, (sx + sy) % 3 === 0 ? C.P : C.C);
   }
+  drawCrescentMoon(img, 268, 24, 7, 3.2, -2.2, 5.8);
+  drawSkyOwl(img, 76, 28);
 
   for (let x = 0; x < w; x++) {
     const ridge = Math.round(Math.sin(x / 28) * 8 + Math.cos(x / 13) * 4) + 98;
@@ -524,7 +552,7 @@ function generateSeasonsSheet() {
       const hill = Math.round(Math.sin(x / 18) * 3) + 70;
       fillRect(sheet, x, oy + hill, 1, 3, C.C);
     }
-    const tx = 130;
+    const tx = 116;
     fillRect(sheet, tx + 4, oy + 62, 4, 8, C.R);
     fillRect(sheet, tx, oy + 58, 12, 4, C.D);
     fillRect(sheet, tx + 1, oy + 54, 10, 4, C.G);
@@ -535,8 +563,8 @@ function generateSeasonsSheet() {
     setPixel(sheet, tx + 8, oy + 58, C.P);
     setPixel(sheet, tx + 4, oy + 55, C.Y);
     setPixel(sheet, tx + 7, oy + 52, brightRed);
-    fillRect(sheet, 124, oy + 66, 5, 4, brightRed);
-    fillRect(sheet, 126, oy + 66, 1, 4, C.Y);
+    fillRect(sheet, 110, oy + 66, 5, 4, brightRed);
+    fillRect(sheet, 112, oy + 66, 1, 4, C.Y);
     fillRect(sheet, 18, oy + 62, 8, 8, C.C);
     fillRect(sheet, 19, oy + 57, 6, 5, C.C);
     fillRect(sheet, 19, oy + 62, 6, 2, brightRed);
@@ -587,14 +615,14 @@ function generateSeasonsSheet() {
   // 3: monsoon (storm clouds, lightning peek, wet grass, and rain puddles)
   {
     const oy = 288;
-    fillRect(sheet, 14, oy + 8, 44, 9, C.O);
-    fillRect(sheet, 22, oy + 4, 28, 4, C.O);
-    fillRect(sheet, 96, oy + 10, 48, 9, C.U);
-    fillRect(sheet, 106, oy + 6, 28, 4, C.U);
-    fillRect(sheet, 118, oy + 19, 3, 5, C.Y);
-    fillRect(sheet, 116, oy + 24, 3, 5, C.Y);
+    fillRect(sheet, 14, oy + 8, 42, 8, C.O);
+    fillRect(sheet, 22, oy + 4, 26, 4, C.O);
+    fillRect(sheet, 82, oy + 10, 38, 8, C.U);
+    fillRect(sheet, 90, oy + 6, 22, 4, C.U);
+    fillRect(sheet, 100, oy + 18, 3, 5, C.Y);
+    fillRect(sheet, 98, oy + 23, 3, 5, C.Y);
     fillRect(sheet, 20, oy + 78, 26, 3, C.P);
-    fillRect(sheet, 114, oy + 80, 28, 3, C.P);
+    fillRect(sheet, 110, oy + 80, 28, 3, C.P);
     for (let x = 10; x < 152; x += 24) {
       const gy = Math.round(Math.sin(x / 18) * 3) + 70;
       fillRect(sheet, x, oy + gy - 3, 2, 3, C.L);
@@ -605,11 +633,11 @@ function generateSeasonsSheet() {
   {
     const oy = 384;
     const bulbCols = [C.Y, C.W, C.P, brightRed];
-    for (let x = 8; x < 58; x += 10) {
-      fillRect(sheet, x, oy + 10 + ((x % 20) >> 2), 3, 3, bulbCols[Math.floor(x / 10) % 4]);
+    for (let x = 10; x < 54; x += 11) {
+      fillRect(sheet, x, oy + 28 + ((x % 22) >> 3), 3, 3, bulbCols[Math.floor(x / 11) % 4]);
     }
-    for (let x = 104; x < 154; x += 10) {
-      fillRect(sheet, x, oy + 10 + ((x % 20) >> 2), 3, 3, bulbCols[Math.floor(x / 10) % 4]);
+    for (let x = 100; x < 148; x += 11) {
+      fillRect(sheet, x, oy + 28 + ((x % 22) >> 3), 3, 3, bulbCols[Math.floor(x / 11) % 4]);
     }
     const diyaX = [18, 38, 114, 136];
     for (const dx of diyaX) {
