@@ -62,7 +62,6 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
             mood="locked_in"
             timeOfDay="night"
             owlVisible={false}
-            equippedCosmetic="santa_hat"
             scale={4}
           />
 

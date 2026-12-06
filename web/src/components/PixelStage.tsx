@@ -77,7 +77,18 @@ export function PixelStage({
   const bgH = 96 * bgScale;
   const season = getSeasonMeta(seasonOverride, new Date(seasonTick));
 
-  const cosCol = equippedCosmetic ? ACCESSORY_COL[equippedCosmetic] : undefined;
+  const seasonalAccessory: Record<SeasonId, string> = {
+    winter: 'santa_hat',
+    spring: 'flower_crown',
+    summer: 'cowboy_hat',
+    monsoon: 'earbuds',
+    festive: 'flower_crown'
+  };
+  const resolvedCosmetic =
+    !equippedCosmetic || equippedCosmetic === 'santa_hat'
+      ? seasonalAccessory[season.id]
+      : equippedCosmetic;
+  const cosCol = resolvedCosmetic ? ACCESSORY_COL[resolvedCosmetic] : undefined;
 
   return (
     <div
