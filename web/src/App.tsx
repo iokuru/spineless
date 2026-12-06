@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import lexiconData from '../../lexicon/lexicon.json';
 import { apiClient } from './api/client';
 import type { SlangIntensity, UserProfile } from './api/types';
+import { GuideModal } from './components/GuideModal';
 import { ProfileModal } from './components/LevelModal';
 import { PixelCactusMini } from './components/PixelCactusMini';
 import { PixelIcon, type PixelIconName } from './components/PixelIcons';
@@ -45,6 +46,7 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
   const [bellOpen, setBellOpen] = useState(false);
   const [alertsCleared, setAlertsCleared] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const meQuery = useQuery({
     queryKey: ['me'],
@@ -146,6 +148,19 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
           </div>
 
           <div className="flex items-center gap-3 relative">
+            <button
+              type="button"
+              onClick={() => {
+                sfx.click();
+                setBellOpen(false);
+                setGuideOpen(true);
+              }}
+              className="px-2 py-1 bg-[#2B2D5E] border-2 border-[#161616] hover:border-[#6EE7F9] font-pixel text-[10px] text-[#6EE7F9]"
+              aria-label="Open Guide"
+            >
+              ? Guide
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -305,6 +320,8 @@ function AuthenticatedShell({ onLogout }: { onLogout: () => void }) {
           onOpenMuseum={() => selectTab('museum')}
         />
       )}
+
+      {guideOpen && <GuideModal onClose={() => setGuideOpen(false)} />}
     </div>
   );
 }
