@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { apiClient } from '../api/client';
 import { StarterGuideContent } from '../components/GuideModal';
 import { PixelStage } from '../components/PixelStage';
+import { COMPANION_LINKS } from '../lib/links';
 import { detectTimeOfDay } from '../lib/seasons';
 import { sfx } from '../lib/sound';
 
@@ -67,15 +68,33 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           />
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6BC25F]">
+            <a
+              href={COMPANION_LINKS.web}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6BC25F] hover:border-[#6BC25F]"
+              data-testid="link-web-badge"
+            >
               WEB APP
-            </div>
-            <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6EE7F9]">
+            </a>
+            <a
+              href={COMPANION_LINKS.extension}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#6EE7F9] hover:border-[#6EE7F9]"
+              data-testid="link-extension-badge"
+            >
               CHROME EXT
-            </div>
-            <div className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#F4C430]">
+            </a>
+            <a
+              href={COMPANION_LINKS.android}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-subpanel py-1.5 px-1 font-pixel text-[9px] text-[#F4C430] hover:border-[#F4C430]"
+              data-testid="link-android-badge"
+            >
               ANDROID
-            </div>
+            </a>
           </div>
 
           <div className="space-y-3 pt-1">
