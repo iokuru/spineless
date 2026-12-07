@@ -1,6 +1,7 @@
 package app.spineless.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -281,6 +282,7 @@ private fun SettingsTab(
     onSaveApiUrl: () -> Unit,
     onLogout: () -> Unit,
 ) {
+    val context = LocalContext.current
     PixelCard {
         Text(text = "API Endpoint", style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(6.dp))
@@ -297,6 +299,33 @@ private fun SettingsTab(
                 text = "Sign Out",
                 palette = PixelButtonPalette(container = WarningPink),
                 onClick = onLogout,
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(10.dp))
+    PixelCard {
+        Text(text = "Web & Extension Links", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PixelButton(
+                text = "Web App",
+                palette = PixelButtonPalette(container = Dusk, content = PhoneGlow),
+                onClick = {
+                    val urlIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://spineless-eight.vercel.app/"))
+                    runCatching { context.startActivity(urlIntent) }
+                },
+            )
+            PixelButton(
+                text = "Chrome Ext",
+                palette = PixelButtonPalette(container = Sand, content = Ink),
+                onClick = {
+                    val urlIntent =
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/iokuru/spineless/tree/main/extension"),
+                        )
+                    runCatching { context.startActivity(urlIntent) }
+                },
             )
         }
     }
