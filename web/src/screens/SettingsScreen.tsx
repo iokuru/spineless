@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../api/client';
 import type { SlangIntensity, UserProfile } from '../api/types';
 import { PixelIcon } from '../components/PixelIcons';
+import { COMPANION_LINKS } from '../lib/links';
 import { sfx } from '../lib/sound';
 
 interface SettingsScreenProps {
@@ -278,6 +279,39 @@ export function SettingsScreen({
             Running in browser-only static demo mode. Set a live API Server URL and sign in again to sync across devices.
           </p>
         )}
+
+        <div className="pixel-subpanel p-3 space-y-2 border-[#8C7A6B]">
+          <div className="font-pixel text-[11px] text-[#6EE7F9]">COMPANION APPS &amp; LINKS</div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={COMPANION_LINKS.extension}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#6EE7F9] text-xs"
+            >
+              Get Chrome Extension
+            </a>
+            <a
+              href={COMPANION_LINKS.android}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#F4C430] text-xs"
+            >
+              Get Android App
+            </a>
+            <a
+              href={COMPANION_LINKS.androidApkCi}
+              target="_blank"
+              rel="noreferrer"
+              className="pixel-btn px-3 py-1.5 bg-[#181A3B] text-[#6BC25F] text-xs"
+            >
+              Android APK Builds
+            </a>
+          </div>
+          <p className="text-sm text-[#F2D7A0]">
+            Chrome quick install: open chrome://extensions, enable Developer mode, and load extension/dist.
+          </p>
+        </div>
       </div>
     </div>
   );
