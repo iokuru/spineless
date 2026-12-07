@@ -43,6 +43,20 @@
         margin-top: 8px;
         font-size: 12px;
       }
+      .links {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 2px solid #161616;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 11px;
+      }
+      .links a {
+        color: #181a3b;
+        font-weight: bold;
+        text-decoration: underline;
+      }
     </style>
   </head>
   <body>
@@ -58,6 +72,10 @@
       <button id="connect-btn" type="button">Demo Connect</button>
       <button id="pair-btn" type="button" style="background: #2b2d5e; color: #6ee7f9">Link Code</button>
       <button id="sync-btn" type="button" style="background: #c8603a">Save & Sync</button>
+      <div class="links">
+        <a href="https://spineless-eight.vercel.app/" target="_blank" rel="noreferrer">Open Web App</a>
+        <a href="https://github.com/iokuru/spineless/tree/main/android" target="_blank" rel="noreferrer">Get Android App</a>
+      </div>
     </div>
     <script type="module" src="popup.js"></script>
   </body>
